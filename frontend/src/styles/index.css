@@ -1,0 +1,170 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-thonik-white text-thonik-black overflow-x-hidden;
+    /* Brutalist typography scaling */
+    font-size: 1.25rem;
+    line-height: 1.1;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display uppercase tracking-tighter;
+    line-height: 0.9;
+  }
+
+  h1 {
+    font-size: clamp(4rem, 10vw, 12rem);
+  }
+
+  h2 {
+    font-size: clamp(3rem, 8vw, 8rem);
+  }
+
+  ::-webkit-scrollbar {
+    width: 20px;
+    height: 20px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-thonik-white border-l-4 border-thonik-black;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-thonik-black border-4 border-thonik-white;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-thonik-accent;
+  }
+
+  /* Remove all default focus rings to replace with heavy brutalist borders */
+  *:focus {
+    outline: none;
+  }
+  
+  *:focus-visible {
+    outline: 4px solid var(--tw-colors-thonik-black);
+    outline-offset: 4px;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply px-8 py-4 font-display uppercase text-2xl border-4 border-thonik-black bg-thonik-white text-thonik-black transition-all duration-100 flex items-center justify-center gap-4 relative overflow-hidden;
+  }
+
+  .btn:hover {
+    @apply bg-thonik-black text-thonik-white;
+  }
+
+  .btn-primary {
+    @apply bg-thonik-accent text-thonik-black border-thonik-black;
+  }
+  
+  .btn-primary:hover {
+    @apply bg-thonik-black text-thonik-accent;
+  }
+
+  .btn-secondary {
+    @apply bg-thonik-white text-thonik-black;
+  }
+
+  .btn-danger {
+    @apply bg-thonik-black text-thonik-white border-thonik-black;
+  }
+  
+  .btn-danger:hover {
+    @apply bg-thonik-accent text-thonik-black;
+  }
+
+  .input {
+    @apply w-full px-4 py-3 bg-thonik-white text-thonik-black border-4 border-thonik-black font-sans font-bold text-lg focus:bg-thonik-accent focus:text-thonik-black placeholder-thonik-black/50 transition-colors duration-100 rounded-none;
+  }
+
+  .label {
+    @apply block text-xl font-display uppercase text-thonik-black mb-2;
+  }
+
+  /* Brutalist Container / Panel */
+  .brutalist-panel {
+    @apply border-4 border-thonik-black bg-thonik-white relative;
+  }
+  
+  /* Shadow for brutalist panels */
+  .brutalist-shadow {
+    box-shadow: 12px 12px 0px 0px rgba(0,0,0,1);
+  }
+  
+  .brutalist-shadow-hover:hover {
+    transform: translate(-4px, -4px);
+    box-shadow: 16px 16px 0px 0px rgba(0,0,0,1);
+  }
+}
+
+/* Custom utilities */
+.marquee-container {
+  overflow: hidden;
+  white-space: nowrap;
+  display: flex;
+  width: 100vw;
+  border-top: 4px solid black;
+  border-bottom: 4px solid black;
+  background: white;
+  padding: 1rem 0;
+}
+
+.marquee-content {
+  display: inline-block;
+  padding-left: 100%;
+  animation: marquee 15s linear infinite;
+  font-family: 'Impact', 'Arial Black', sans-serif;
+  text-transform: uppercase;
+  font-size: 4rem;
+  line-height: 1;
+}
+
+/* Zebra stripes utility */
+.zebra-bg {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #000,
+    #000 20px,
+    #fff 20px,
+    #fff 40px
+  );
+}
+
+.zebra-bg-red {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #ff3300,
+    #ff3300 20px,
+    #fff 20px,
+    #fff 40px
+  );
+}
+
+/* Map styling for brutalist look */
+.leaflet-container {
+  background-color: #fff !important;
+  font-family: 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif !important;
+}
+
+/* Make map tiles black and white */
+.leaflet-tile {
+  filter: grayscale(100%) contrast(1.2) !important;
+}
+
+.leaflet-control-zoom a {
+  border: 4px solid #000 !important;
+  background-color: #fff !important;
+  color: #000 !important;
+  border-radius: 0 !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background-color: #ff3300 !important;
+}

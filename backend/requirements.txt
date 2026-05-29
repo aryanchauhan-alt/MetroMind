@@ -1,0 +1,26 @@
+# FastAPI & Server
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+websockets==12.0
+python-multipart==0.0.6
+
+# Data Validation
+pydantic==2.5.3
+pydantic-settings==2.1.0
+
+# Graph & Geospatial
+networkx==3.2.1
+osmnx==1.9.1
+numpy==1.26.3
+scipy==1.12.0
+
+# AI/ML (lightweight)
+scikit-learn==1.4.0
+
+# Utilities
+python-dotenv==1.0.0
+httpx==0.26.0
+
+# Development
+pytest==7.4.4
+pytest-asyncio==0.23.3
