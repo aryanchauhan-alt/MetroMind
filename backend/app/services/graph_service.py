@@ -49,6 +49,12 @@ class GraphService:
                     weight=data.get("length", 1),
                     length=data.get("length"),
                     name=data.get("name"),
+                    status=data.get("status"),
+                    queue_length=data.get("queue_length"),
+                    car_count=data.get("car_count"),
+                    congestion_level=data.get("congestion_level"),
+                    has_presence=data.get("has_presence"),
+                    is_physical_incoming=data.get("is_physical_incoming"),
                 ))
                 if len(edges) >= limit * 2:
                     break

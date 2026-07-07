@@ -1,0 +1,167 @@
+
+
+DEPARTMENT OF INFORMATION SCIENCE AND ENGINEERING
+
+TYPE YOUR COMPLETE TITLE HERE
+
+REPORT
+Submitted by
+Under the guidance of
+Name of the Guide
+REPORT
+Submitted by
+Under the guidance of
+Name of the Guide
+
+
+
+
+
+
+Student 1
+USN
+Student 2
+USN
+
+
+
+
+
+
+
+
+Affiliation
+
+
+In partial fulfilment for the award of degree of
+Bachelor of Engineering
+in
+Department of Information Science and Engineering
+2025-2026
+
+
+
+CERTIFICATE
+
+Certified that the project work titled ‘Project Title’ is carried out by Student Name (USN), Student Name (USN), and Student Name (USN) who are bonafide students of RV College of Engineering, Bengaluru, in partial fulfilment for the award of degree of Bachelor of Engineering in Information Science and Engineering of the Visvesvaraya Technological University, Belagavi during the academic year 2025-2026. It is certified that all corrections/suggestions indicated for the Internal Assessment have been incorporated in the report deposited in the departmental library. The report has been approved as it satisfies the academic requirements in respect of experiential learning work prescribed by the institution for the said degree.
+
+
+Signature of Guide	Signature of Head of the Department Guide Name		Dr. G S Mamatha
+
+
+External Viva
+Name of Examiners	Signature with Date
+1
+2
+
+
+
+DECLARATION
+
+We, Student Names, students of Fourth semester B.E., department of Information Science Engineering, RV College of Engineering, Bengaluru, hereby declare that Experiential Learning (Lab) titled ‘Project Title’ has been carried out by us and submitted in partial fulfilment for the award of degree of Bachelor of Engineering in Information Science and Engineering during the academic year 2025-26
+
+We also declare that any Intellectual Property Rights generated out of this project carried out at RVCE will be the property of RV College of Engineering®, Bengaluru and we will be one of the authors of the same.
+
+
+
+
+[
+Place: Bengaluru
+
+Date:
+Name	Signature
+1. NAME 1 (USN)
+
+Abstract
+(One page only with 4 paragraphs)
+
+This page should highlight the significant contributions carried out in the major project
+
+Paragraph 1: should include the introduction to topic, work done in the field so far, propose new idea, objectives.
+
+Paragraph 2 : should include DETAILED DESIGN AND JUSTIFICATION OF APPROPRIATE ALGORITHM AND OPERATIONS USED
+
+Paragraph 3: should include the PROTOTYPE DEVELOPMENT AND OUTCOME
+
+Paragraph 4: should include conclusions drawn and the directions for the future work.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+I
+
+Table of Contents
+Page No
+
+Abstract	I
+
+Chapter 1: Introduction
+	•	Overview of the problem statement or case study,
+its significance and the objectives of the proposed solution.
+
+Chapter 2: Solution Design
+	•	Detailed design of the proposed solution which should include System Design/ Architecture representing the proposed system.
+	•	Selection and justification of appropriate algorithm and operations used.
+
+Chapter 3: Implementation Details.
+	•	Description of the implementation approach.
+	•	Use of coding best practices including modularity, readability, and maintainability.
+
+Chapter 4: Prototype Development
+	•	Approach: Describe the overall approach and strategy for tackling the problem.
+ Include any theoretical frameworks or models used. 
+	•	Procedures: Detail the specific procedures and steps taken to solve the problem.
+
+Chapter 5: Expected outcome could include:
+	•	Development of a functional prototype (hardware and/or software)
+	•	Improvement in system performance, efficiency, or usability
+	•	Technical innovation or novel solutions to real-world problems
+	•	Societal, environmental, or industrial impact
+	•	Contribution to academic or professional knowledge through:
+	•	Enabling further research, entrepreneurship, or implementation at scale
+          
+References: Include the Papers, articles, books referred in IEEE format.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

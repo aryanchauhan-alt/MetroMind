@@ -1,178 +1,82 @@
-import os
-import pickle
-from pathlib import Path
 import networkx as nx
-import osmnx as ox
 
-from app.config import get_settings
-
-settings = get_settings()
-
-CACHE_DIR = Path(__file__).parent.parent.parent / "data" / "cache"
-GRAPH_CACHE_FILE = CACHE_DIR / "koramangala_graph.pkl"
-
-
-def load_graph() -> nx.MultiDiGraph:
+def create_city_graph() -> nx.MultiDiGraph:
     """
-    Load the Koramangala road network from OpenStreetMap.
-    Uses caching to avoid repeated API calls.
-    """
-    if settings.graph_cache_enabled and GRAPH_CACHE_FILE.exists():
-        return _load_from_cache()
-
-    return _fetch_and_cache_graph()
-
-
-def create_micro_graph() -> nx.MultiDiGraph:
-    """
-    Generate a perfect 3x3 (9 node) synthetic grid graph strictly for DAA micro-simulations.
+    Generate the frozen SSOT v1.0 3x3 city graph.
+    Node 5 is the physical hardware intersection.
     """
     G = nx.MultiDiGraph()
     
     # 9 Intersections forming a perfect 3x3 grid
     nodes = {
-        1: {"x": 0.2, "y": 0.8, "name": "NW Int"},
-        2: {"x": 0.5, "y": 0.8, "name": "N Int"},
-        3: {"x": 0.8, "y": 0.8, "name": "NE Int"},
-        4: {"x": 0.2, "y": 0.5, "name": "W Int"},
-        5: {"x": 0.5, "y": 0.5, "name": "Center Int"},
-        6: {"x": 0.8, "y": 0.5, "name": "E Int"},
-        7: {"x": 0.2, "y": 0.2, "name": "SW Int"},
-        8: {"x": 0.5, "y": 0.2, "name": "S Int"},
-        9: {"x": 0.8, "y": 0.2, "name": "SE Int"},
+        1: {"type": "delivery", "x": 77.6145, "y": 12.9452, "name": "NW Node", "is_physical": False},
+        2: {"type": "intersection", "x": 77.6245, "y": 12.9452, "name": "N Int", "is_physical": False},
+        3: {"type": "delivery", "x": 77.6345, "y": 12.9452, "name": "NE Node", "is_physical": False},
+        4: {"type": "intersection", "x": 77.6145, "y": 12.9352, "name": "W Int", "is_physical": False},
+        5: {
+            "type": "intersection", 
+            "x": 77.6245, 
+            "y": 12.9352, 
+            "name": "Center Physical Int", 
+            "is_physical": True,
+            "hardware_ownership": {"zone_a": ["led-1", "led-5", "servo-1"], "zone_b": ["led-2", "led-6", "servo-2"], "zone_c": ["tft", "buttons"]},
+            "traffic_light_id": "LED-1"
+        },
+        6: {"type": "intersection", "x": 77.6345, "y": 12.9352, "name": "E Int", "is_physical": False},
+        7: {"type": "delivery", "x": 77.6145, "y": 12.9252, "name": "SW Node", "is_physical": False},
+        8: {"type": "intersection", "x": 77.6245, "y": 12.9252, "name": "S Int", "is_physical": False},
+        9: {"type": "hospital", "x": 77.6345, "y": 12.9252, "name": "SE Hospital", "is_physical": False},
     }
     
     for node_id, data in nodes.items():
+        data["is_active_in_algorithm"] = False
         G.add_node(node_id, **data)
         
-    # Edges (Grid connections)
-    # Varying weights to force algorithms to make interesting routing choices
-    edges = [
-        # Horizontal
-        (1, 2, 10), (2, 1, 10),
-        (2, 3, 15), (3, 2, 15),
-        (4, 5, 25), (5, 4, 25), # High congestion center road
-        (5, 6, 10), (6, 5, 10),
-        (7, 8, 12), (8, 7, 12),
-        (8, 9, 12), (9, 8, 12),
+    # Directed Edges
+    # Structure: (u, v, is_physical_incoming, sensor_ownership, base_weight)
+    edges_def = [
+        # Physical incoming to Node 5 (Center)
+        (2, 5, True, {"ir": "ir1", "us": "us1"}, 12.0),
+        (4, 5, True, {"ir": "ir2", "us": "us2"}, 15.0),
+        (8, 5, True, {"ir": "ir3", "us": "us3"}, 10.0),
+        (6, 5, True, {"ir": "ir4", "us": "us4"}, 18.0),
         
-        # Vertical
-        (1, 4, 10), (4, 1, 10),
-        (4, 7, 15), (7, 4, 15),
-        (2, 5, 10), (5, 2, 10),
-        (5, 8, 20), (8, 5, 20), # Heavy traffic south of center
-        (3, 6, 10), (6, 3, 10),
-        (6, 9, 10), (9, 6, 10),
+        # Physical outgoing from Node 5
+        (5, 2, False, None, 12.0),
+        (5, 4, False, None, 15.0),
+        (5, 8, False, None, 10.0),
+        (5, 6, False, None, 18.0),
+        
+        # Digital only edges - Varied to force interesting algorithm routing
+        (1, 2, False, None, 5.0),  (2, 1, False, None, 5.0),
+        (2, 3, False, None, 25.0), (3, 2, False, None, 25.0), # Very heavy!
+        (1, 4, False, None, 8.0),  (4, 1, False, None, 8.0),
+        (4, 7, False, None, 14.0), (7, 4, False, None, 14.0),
+        (7, 8, False, None, 6.0),  (8, 7, False, None, 6.0),
+        (8, 9, False, None, 12.0), (9, 8, False, None, 12.0),
+        (3, 6, False, None, 7.0),  (6, 3, False, None, 7.0),
+        (6, 9, False, None, 20.0), (9, 6, False, None, 20.0), # Heavy
     ]
     
-    for u, v, w in edges:
-        G.add_edge(u, v, length=w, name=f"Road {u}-{v}", travel_time=w/10.0)
+    for u, v, is_phys_inc, sensor_own, base_weight in edges_def:
+        G.add_edge(
+            u, v, 
+            id=f"{u}-{v}",
+            is_physical_incoming=is_phys_inc,
+            sensor_ownership=sensor_own,
+            length=base_weight,
+            weight=base_weight,
+            queue_length=0,
+            congestion_level="low",
+            has_presence=False,
+            name=f"Road {u}-{v}"
+        )
         
     return G
 
-
-def _load_from_cache() -> nx.MultiDiGraph:
-    """Load graph from pickle cache."""
-    print(f"Loading graph from cache: {GRAPH_CACHE_FILE}")
-    with open(GRAPH_CACHE_FILE, "rb") as f:
-        return pickle.load(f)
-
-
-def _fetch_and_cache_graph() -> nx.MultiDiGraph:
-    """Fetch graph from OSM and cache it."""
-    print(f"Fetching graph from OpenStreetMap: {settings.graph_location}")
-
-    ox.settings.use_cache = True
-    ox.settings.log_console = True
-
-    # Koramangala bounding box (more reliable than place name geocoding)
-    KORAMANGALA_BBOX = {
-        "north": 12.945,
-        "south": 12.925,
-        "east": 77.635,
-        "west": 77.610,
-    }
-
-    try:
-        # Try place-based query first
-        G = ox.graph_from_place(
-            settings.graph_location,
-            network_type=settings.graph_network_type,
-            simplify=True,
-        )
-    except Exception as e:
-        print(f"Place geocoding failed: {e}")
-        print("Falling back to bounding box method...")
-        # Fallback to bounding box
-        G = ox.graph_from_bbox(
-            bbox=(
-                KORAMANGALA_BBOX["north"],
-                KORAMANGALA_BBOX["south"],
-                KORAMANGALA_BBOX["east"],
-                KORAMANGALA_BBOX["west"],
-            ),
-            network_type=settings.graph_network_type,
-            simplify=True,
-        )
-
-    # CRITICAL FIX: Get the largest strongly connected component
-    # This removes floating/disconnected road segments (like closed gated communities)
-    # and guarantees that every point on the map is reachable from any other point.
-    G = ox.utils_graph.get_largest_component(G, strongly=True)
-
-    G = ox.add_edge_speeds(G)
-    G = ox.add_edge_travel_times(G)
-
-    G = _enrich_graph(G)
-
-    if settings.graph_cache_enabled:
-        _save_to_cache(G)
-
-    return G
-
-
-def _enrich_graph(G: nx.MultiDiGraph) -> nx.MultiDiGraph:
-    """Add additional computed attributes to the graph."""
-    for u, v, data in G.edges(data=True):
-        if "length" not in data:
-            data["length"] = 100
-
-        if "name" not in data or data["name"] is None:
-            data["name"] = "Unnamed Road"
-        elif isinstance(data["name"], list):
-            data["name"] = data["name"][0]
-
-        if "travel_time" not in data:
-            speed_mps = data.get("speed_kph", 30) / 3.6
-            data["travel_time"] = data["length"] / speed_mps if speed_mps > 0 else 0
-
-    return G
-
-
-def _save_to_cache(G: nx.MultiDiGraph) -> None:
-    """Save graph to pickle cache."""
-    CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    print(f"Caching graph to: {GRAPH_CACHE_FILE}")
-    with open(GRAPH_CACHE_FILE, "wb") as f:
-        pickle.dump(G, f)
-
-
-def clear_cache() -> bool:
-    """Clear the graph cache."""
-    if GRAPH_CACHE_FILE.exists():
-        os.remove(GRAPH_CACHE_FILE)
-        return True
-    return False
-
-
 def get_graph_stats(G: nx.MultiDiGraph) -> dict:
-    """Get statistics about the graph."""
-    lengths = [data.get("length", 0) for _, _, data in G.edges(data=True)]
-
     return {
         "nodes": G.number_of_nodes(),
         "edges": G.number_of_edges(),
-        "total_length_km": sum(lengths) / 1000,
-        "avg_edge_length_m": sum(lengths) / len(lengths) if lengths else 0,
         "is_strongly_connected": nx.is_strongly_connected(G),
     }

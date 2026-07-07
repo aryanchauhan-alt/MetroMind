@@ -1,0 +1,353 @@
+[SupabaseService] Connected successfully. Active Session: 88f7b410-fa87-486b-a107-01fa3a7190b1
+Received telemetry from us4: 40
+Received telemetry from ir4: 0
+{
+  "nodes": [
+    {
+      "id": 1,
+      "lat": 0.8,
+      "lng": 0.2,
+      "label": null
+    },
+    {
+      "id": 2,
+      "lat": 0.8,
+      "lng": 0.5,
+      "label": null
+    },
+    {
+      "id": 3,
+      "lat": 0.8,
+      "lng": 0.8,
+      "label": null
+    },
+    {
+      "id": 4,
+      "lat": 0.5,
+      "lng": 0.2,
+      "label": null
+    },
+    {
+      "id": 5,
+      "lat": 0.5,
+      "lng": 0.5,
+      "label": null
+    },
+    {
+      "id": 6,
+      "lat": 0.5,
+      "lng": 0.8,
+      "label": null
+    },
+    {
+      "id": 7,
+      "lat": 0.2,
+      "lng": 0.2,
+      "label": null
+    },
+    {
+      "id": 8,
+      "lat": 0.2,
+      "lng": 0.5,
+      "label": null
+    },
+    {
+      "id": 9,
+      "lat": 0.2,
+      "lng": 0.8,
+      "label": null
+    }
+  ],
+  "edges": [
+    {
+      "source": 1,
+      "target": 2,
+      "weight": 5.0,
+      "length": 5.0,
+      "name": "Road 1-2",
+      "status": null,
+      "queue_length": 0.0,
+      "congestion_level": "low",
+      "has_presence": false,
+      "is_physical_incoming": false
+    },
+    {
+      "source": 1,
+      "target": 4,
+      "weight": 8.0,
+      "length": 8.0,
+      "name": "Road 1-4",
+      "status": null,
+      "queue_length": 0.0,
+      "congestion_level": "low",
+      "has_presence": false,
+      "is_physical_incoming": false
+    },
+    {
+      "source": 2,
+      "target": 5,
+      "weight": 12.0,
+      "length": 12.0,
+      "name": "Road 2-5",
+      "status": null,
+      "queue_length": 0.0,
+      "congestion_level": "low",
+      "has_presence": false,
+      "is_physical_incoming": true
+    },
+    {
+      "source": 2,
+      "target": 1,
+      "weight": 5.0,
+      "length": 5.0,
+      "name": "Road 2-1",
+      "status": null,
+      "queue_length": 0.0,
+      "congestion_level": "low",
+      "has_presence": false,
+      "is_physical_incoming": false
+    },
+    {
+      "source": 2,
+      "target": 3,
+      "weight": 25.0,
+      "length": 25.0,
+      "name": "Road 2-3",
+      "status": null,
+      "queue_length": 0.0,
+      "congestion_level": "low",
+      "has_presence": false,
+      "is_physical_incoming": false
+    },
+    {
+      "source": 3,
+      "target": 2,
+      "weight": 25.0,
+      "length": 25.0,
+      "name": "Road 3-2",
+      "status": null,
+      "queue_length": 0.0,
+      "congestion_level": "low",
+      "has_presence": false,
+      "is_physical_incoming": false
+    },
+    {
+      "source": 3,
+      "target": 6,
+      "weight": 7.0,
+      "length": 7.0,
+      "name": "Road 3-6",
+      "status": null,
+      "queue_length": 0.0,
+      "congestion_level": "low",
+      "has_presence": false,
+      "is_physical_incoming": false
+    },
+    {
+      "source": 4,
+      "target": 5,
+      "weight": 15.0,
+      "length": 15.0,
+      "name": "Road 4-5",
+      "status": null,
+      "queue_length": 0.0,
+      "congestion_level": "low",
+      "has_presence": false,
+      "is_physical_incoming": true
+    },
+    {
+      "source": 4,
+      "target": 1,
+      "weight": 8.0,
+      "length": 8.0,
+      "name": "Road 4-1",
+      "status": null,
+      "queue_length": 0.0,
+      "congestion_level": "low",
+      "has_presence": false,
+      "is_physical_incoming": false
+    },
+    {
+      "source": 4,
+      "target": 7,
+      "weight": 14.0,
+      "length": 14.0,
+      "name": "Road 4-7",
+      "status": null,
+      "queue_length": 0.0,
+      "congestion_level": "low",
+      "has_presence": false,
+      "is_physical_incoming": false
+    },
+    {
+      "source": 5,
+      "target": 2,
+      "weight": 12.0,
+      "length": 12.0,
+      "name": "Road 5-2",
+      "status": null,
+      "queue_length": 0.0,
+      "congestion_level": "low",
+      "has_presence": false,
+      "is_physical_incoming": false
+    },
+    {
+      "source": 5,
+      "target": 4,
+      "weight": 15.0,
+      "length": 15.0,
+      "name": "Road 5-4",
+      "status": null,
+      "queue_length": 0.0,
+      "congestion_level": "low",
+      "has_presence": false,
+      "is_physical_incoming": false
+    },
+    {
+      "source": 5,
+      "target": 8,
+      "weight": 10.0,
+      "length": 10.0,
+      "name": "Road 5-8",
+      "status": null,
+      "queue_length": 0.0,
+      "congestion_level": "low",
+      "has_presence": false,
+      "is_physical_incoming": false
+    },
+    {
+      "source": 5,
+      "target": 6,
+      "weight": 18.0,
+      "length": 18.0,
+      "name": "Road 5-6",
+      "status": null,
+      "queue_length": 0.0,
+      "congestion_level": "low",
+      "has_presence": false,
+      "is_physical_incoming": false
+    },
+    {
+      "source": 6,
+      "target": 5,
+      "weight": 18.0,
+      "length": 18.0,
+      "name": "Road 6-5",
+      "status": "congested",
+      "queue_length": 40.0,
+      "congestion_level": "high",
+      "has_presence": true,
+      "is_physical_incoming": true
+    },
+    {
+      "source": 6,
+      "target": 3,
+      "weight": 7.0,
+      "length": 7.0,
+      "name": "Road 6-3",
+      "status": null,
+      "queue_length": 0.0,
+      "congestion_level": "low",
+      "has_presence": false,
+      "is_physical_incoming": false
+    },
+    {
+      "source": 6,
+      "target": 9,
+      "weight": 20.0,
+      "length": 20.0,
+      "name": "Road 6-9",
+      "status": null,
+      "queue_length": 0.0,
+      "congestion_level": "low",
+      "has_presence": false,
+      "is_physical_incoming": false
+    },
+    {
+      "source": 7,
+      "target": 4,
+      "weight": 14.0,
+      "length": 14.0,
+      "name": "Road 7-4",
+      "status": null,
+      "queue_length": 0.0,
+      "congestion_level": "low",
+      "has_presence": false,
+      "is_physical_incoming": false
+    },
+    {
+      "source": 7,
+      "target": 8,
+      "weight": 6.0,
+      "length": 6.0,
+      "name": "Road 7-8",
+      "status": null,
+      "queue_length": 0.0,
+      "congestion_level": "low",
+      "has_presence": false,
+      "is_physical_incoming": false
+    },
+    {
+      "source": 8,
+      "target": 5,
+      "weight": 10.0,
+      "length": 10.0,
+      "name": "Road 8-5",
+      "status": null,
+      "queue_length": 0.0,
+      "congestion_level": "low",
+      "has_presence": false,
+      "is_physical_incoming": true
+    },
+    {
+      "source": 8,
+      "target": 7,
+      "weight": 6.0,
+      "length": 6.0,
+      "name": "Road 8-7",
+      "status": null,
+      "queue_length": 0.0,
+      "congestion_level": "low",
+      "has_presence": false,
+      "is_physical_incoming": false
+    },
+    {
+      "source": 8,
+      "target": 9,
+      "weight": 12.0,
+      "length": 12.0,
+      "name": "Road 8-9",
+      "status": null,
+      "queue_length": 0.0,
+      "congestion_level": "low",
+      "has_presence": false,
+      "is_physical_incoming": false
+    },
+    {
+      "source": 9,
+      "target": 8,
+      "weight": 12.0,
+      "length": 12.0,
+      "name": "Road 9-8",
+      "status": null,
+      "queue_length": 0.0,
+      "congestion_level": "low",
+      "has_presence": false,
+      "is_physical_incoming": false
+    },
+    {
+      "source": 9,
+      "target": 6,
+      "weight": 20.0,
+      "length": 20.0,
+      "name": "Road 9-6",
+      "status": null,
+      "queue_length": 0.0,
+      "congestion_level": "low",
+      "has_presence": false,
+      "is_physical_incoming": false
+    }
+  ],
+  "total_nodes": 9,
+  "total_edges": 24
+}

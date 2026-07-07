@@ -889,6 +889,130 @@ export function solveTSPBnB(nodes, edges, config = {}) {
   return steps
 }
 
+// ── Skyline Filtering (Pareto) ───────────────────────────
+export function solveSkyline(nodes, edges, config = {}) {
+  const steps = []
+  
+  // Extract data from node labels: Queue: X, Wait: Y
+  const items = nodes.map(n => {
+    const qMatch = n.label?.match(/Queue:\s*(\d+)/i)
+    const wMatch = n.label?.match(/Wait:\s*(\d+)s/i)
+    return {
+      id: n.id,
+      q: qMatch ? parseInt(qMatch[1]) : Math.floor(Math.random() * 20),
+      wait: wMatch ? parseInt(wMatch[1]) : Math.floor(Math.random() * 60)
+    }
+  })
+
+  steps.push({
+    text: `INIT: Skyline Filtering on ${items.length} roads. Goal: Maximize Queue AND Wait.`,
+    current: null, visited: [], items, highlightEdges: []
+  })
+
+  const skyline = []
+  const dominated = []
+
+  for (let i = 0; i < items.length; i++) {
+    const A = items[i]
+    let isDominated = false
+    let dominatedBy = null
+
+    for (let j = 0; j < items.length; j++) {
+      if (i === j) continue
+      const B = items[j]
+      
+      // B dominates A if B is better/equal in all, and strictly better in at least one
+      if (B.q >= A.q && B.wait >= A.wait && (B.q > A.q || B.wait > A.wait)) {
+        isDominated = true
+        dominatedBy = B.id
+        break
+      }
+    }
+
+    if (isDominated) {
+      dominated.push(A.id)
+      steps.push({
+        text: `EVALUATE ${A.id} (Q=${A.q}, W=${A.wait}): Dominated by ${dominatedBy}. PRUNED.`,
+        current: A.id, visited: [...skyline, ...dominated], items, highlightEdges: []
+      })
+    } else {
+      skyline.push(A.id)
+      steps.push({
+        text: `EVALUATE ${A.id} (Q=${A.q}, W=${A.wait}): Not dominated by any road. Added to Skyline.`,
+        current: A.id, visited: [...skyline, ...dominated], items, highlightEdges: []
+      })
+    }
+  }
+
+  steps.push({
+    text: `SKYLINE COMPLETE. Candidates kept: {${skyline.join(', ')}}. Pruned: {${dominated.join(', ')}}.`,
+    current: null, visited: [], items, highlightEdges: []
+  })
+
+  return steps
+}
+
+// ── UCB (Upper Confidence Bound) ─────────────────────────
+export function solveUCB(nodes, edges, config = {}) {
+  const steps = []
+  
+  const arms = nodes.map(n => {
+    const rMatch = n.label?.match(/Reward:\s*([\d.]+)/i)
+    const vMatch = n.label?.match(/Visits:\s*(\d+)/i)
+    return {
+      id: n.id,
+      Q: rMatch ? parseFloat(rMatch[1]) : 0,
+      N: vMatch ? parseInt(vMatch[1]) : 0
+    }
+  })
+
+  const t = arms.reduce((sum, a) => sum + a.N, 0)
+  const c = 2.0
+
+  steps.push({
+    text: `INIT: UCB Multi-Armed Bandit. Total visits t = ${t}. Exploration factor c = ${c}.`,
+    current: null, visited: [], arms, highlightEdges: []
+  })
+
+  let bestArm = null
+  let bestScore = -Infinity
+
+  arms.forEach(arm => {
+    let score = 0
+    let exploreTerm = 0
+    let isExplore = false
+    
+    if (arm.N === 0) {
+      score = Infinity
+      isExplore = true
+      steps.push({
+        text: `EVALUATE ${arm.id}: Has 0 visits. Score = ∞. Must Explore!`,
+        current: arm.id, visited: [], arms, highlightEdges: []
+      })
+    } else {
+      exploreTerm = c * Math.sqrt(Math.log(t) / arm.N)
+      score = arm.Q + exploreTerm
+      isExplore = exploreTerm > arm.Q
+      steps.push({
+        text: `EVALUATE ${arm.id}: Q=${arm.Q.toFixed(1)}, N=${arm.N}. Explore Term = ${c} * sqrt(ln(${t})/${arm.N}) = ${exploreTerm.toFixed(2)}. Score = ${(arm.Q + exploreTerm).toFixed(2)}.`,
+        current: arm.id, visited: [], arms, highlightEdges: []
+      })
+    }
+
+    if (score > bestScore) {
+      bestScore = score
+      bestArm = arm.id
+    }
+  })
+
+  steps.push({
+    text: `UCB DECISION: Selected ${bestArm} with highest score ${bestScore === Infinity ? '∞' : bestScore.toFixed(2)}.`,
+    current: bestArm, visited: [], arms, highlightEdges: []
+  })
+
+  return steps
+}
+
 // ── Solver Registry ─────────────────────────────────────
 export const SOLVERS = {
   bfs: { fn: solveBFS, needsSource: true, needsDest: false },
@@ -906,11 +1030,9 @@ export const SOLVERS = {
       'Branch & Bound': { fn: solveTSPBnB, complexity: 'O(N!) worst, better avg' },
     },
   },
-  knapsack: { fn: solveTSP, needsSource: false, needsDest: false, needsCapacity: true,
-    // Overridden below
-  },
+  knapsack: { fn: solveKnapsack, needsSource: false, needsDest: false, needsCapacity: true },
   floydwarshall: { fn: solveFloydWarshall, needsSource: false, needsDest: false },
+  skyline: { fn: solveSkyline, needsSource: false, needsDest: false },
+  ucb: { fn: solveUCB, needsSource: false, needsDest: false },
 }
-// Fix knapsack reference
-SOLVERS.knapsack = { fn: solveKnapsack, needsSource: false, needsDest: false, needsCapacity: true }
 

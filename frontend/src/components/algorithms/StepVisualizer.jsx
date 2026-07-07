@@ -209,6 +209,26 @@ function StepVisualizer({
             </div>
           )}
 
+          {/* Traffic Control Steps */}
+          {algorithm === 'traffic_control' && (
+            <div className="space-y-2 text-sm">
+              <div>
+                <span className="text-gray-500">Action</span>
+                <p className="font-mono text-green-400">{currentStepData.description}</p>
+              </div>
+              {currentStepData.nodes && (
+                <div className="pt-2 border-t border-gray-800 grid grid-cols-3 gap-2">
+                  {Object.entries(currentStepData.nodes).slice(0, 3).map(([nid, data]) => (
+                    <div key={nid} className="bg-metro-darker p-2 rounded">
+                      <span className="text-xs text-gray-500 block">Int {nid} Phase</span>
+                      <span className="font-mono text-yellow-400">{data.phase}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* GNN Algorithm Steps */}
           {algorithm === 'gnn' && (
             <div className="grid grid-cols-2 gap-3 text-sm">

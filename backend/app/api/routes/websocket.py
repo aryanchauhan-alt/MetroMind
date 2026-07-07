@@ -78,7 +78,8 @@ async def algorithm_websocket(websocket: WebSocket, client_id: str):
     """
     await manager.connect(websocket, client_id)
     graph = websocket.app.state.graph
-    service = AlgorithmService(graph)
+    mqtt_service = getattr(websocket.app.state, 'mqtt_service', None)
+    service = AlgorithmService(graph, mqtt_service)
 
     try:
         await manager.send_message(client_id, {
@@ -448,6 +449,12 @@ async def live_updates(websocket: WebSocket):
                 })
             elif message.get("action") == "ping":
                 await websocket.send_json({"type": "pong"})
+            elif message.get("action") == "button_press":
+                btn_id = message.get("button_id")
+                state = message.get("state", "pressed")
+                mqtt_service = getattr(websocket.app.state, 'mqtt_service', None)
+                if mqtt_service:
+                    mqtt_service.handle_buttons({"button_id": btn_id, "state": state})
 
     except WebSocketDisconnect:
         manager.disconnect(client_id)

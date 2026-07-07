@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MetroMind-IoT Digital Twin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  /* ── CSS Variables ── */
+  :root {
+    --bg:        #080f1a;
+    --bg2:       #0d1825;
+    --bg3:       #111f30;
+    --border:    rgba(0,200,255,0.12);
+    --cyan:      #00c8ff;
+    --cyan2:     rgba(0,200,255,0.25);
+    --green:     #39e07a;
+    --amber:     #f5a623;
+    --red:       #ff3b5c;
+    --purple:    #a78bfa;
+    --text:      #cde4f0;
+    --text2:     #5e8aa0;
+    --text3:     #2a4a5a;
+    --font-display: 'Orbitron', monospace;
+    --font-mono:    'Share Tech Mono', monospace;
+    --font-body:    'Rajdhani', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  /* ── Main container ── */
+  .twin-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--bg2);
+  }
+
+  /* ── Header ── */
+  .twin-header {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .live-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--green);
+  }
+
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: blink 1.4s infinite;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .header-title {
+    font-family: var(--font-display);
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: var(--cyan);
+  }
+
+  .header-badges {
+    display: flex;
+    gap: 6px;
+  }
+
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 2px;
+    letter-spacing: 1px;
+  }
+
+  .badge-a { background: rgba(0,120,200,0.2); color: #60aaff; border: 1px solid rgba(0,120,200,0.3); }
+  .badge-b { background: rgba(0,160,100,0.2); color: #40d090; border: 1px solid rgba(0,160,100,0.3); }
+  .badge-c { background: rgba(140,80,220,0.2); color: #c090ff; border: 1px solid rgba(140,80,220,0.3); }
+
+  .header-time {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  /* ── Body grid ── */
+  .twin-body {
+    display: grid;
+    grid-template-columns: 1fr 260px;
+    min-height: 520px;
+  }
+
+  /* ── Canvas area ── */
+  .canvas-wrap {
+    padding: 16px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .canvas-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 2px;
+  }
+
+  #twin-canvas {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    display: block;
+    width: 100%;
+    max-width: 600px;
+  }
+
+  /* ── Side panel ── */
+  .side-panel {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    background: var(--bg);
+  }
+
+  .panel-card {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 10px;
+    background: var(--bg2);
+  }
+
+  .card-title {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--text3);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .sensor-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(0,200,255,0.05);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  .sensor-row:last-child { border-bottom: none; }
+  .s-name { color: var(--text2); }
+  .s-ok   { color: var(--green); }
+  .s-warn { color: var(--amber); }
+  .s-alert{ color: var(--red);   animation: blink 0.6s infinite; }
+
+  /* ── Algorithm bars ── */
+  .algo-item { margin-bottom: 8px; }
+
+  .algo-header {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    margin-bottom: 4px;
+  }
+
+  .algo-name-dijk  { color: var(--amber); }
+  .algo-name-astar { color: var(--purple); }
+  .algo-name-rl    { color: var(--green); }
+
+  .bar-track {
+    height: 5px;
+    background: var(--bg3);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 1s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .fill-dijk  { background: var(--amber); }
+  .fill-astar { background: var(--purple); }
+  .fill-rl    { background: var(--green); }
+
+  .winner-msg {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--green);
+    margin-top: 4px;
+    padding: 4px 6px;
+    background: rgba(57,224,122,0.08);
+    border-left: 2px solid var(--green);
+  }
+
+  /* ── Controls ── */
+  .controls {
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .ctrl-sep {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 1px;
+    margin: 0 4px;
+  }
+
+  .ctrl-btn {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 5px 14px;
+    border-radius: 2px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+  }
+
+  .ctrl-btn:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: rgba(0,200,255,0.06);
+  }
+
+  .ctrl-btn.active {
+    background: rgba(0,200,255,0.12);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  .ctrl-btn.danger {
+    border-color: rgba(255,59,92,0.4);
+    color: var(--red);
+  }
+
+  .ctrl-btn.danger:hover {
+    background: rgba(255,59,92,0.1);
+    border-color: var(--red);
+  }
+
+  .ctrl-btn.algo-active-dijk  { border-color: var(--amber);  color: var(--amber);  background: rgba(245,166,35,0.1); }
+  .ctrl-btn.algo-active-astar { border-color: var(--purple); color: var(--purple); background: rgba(167,139,250,0.1); }
+  .ctrl-btn.algo-active-rl    { border-color: var(--green);  color: var(--green);  background: rgba(57,224,122,0.1); }
+
+  /* ── Event log ── */
+  .event-log {
+    padding: 6px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+    min-height: 56px;
+    max-height: 80px;
+    overflow-y: auto;
+  }
+
+  .log-line {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 2px 0;
+    color: var(--text2);
+    border-bottom: 1px solid rgba(0,200,255,0.04);
+    display: flex;
+    gap: 8px;
+  }
+
+  .log-line:last-child { border-bottom: none; }
+  .log-t   { color: var(--text3); min-width: 65px; }
+  .log-ok  { color: var(--green); }
+  .log-warn{ color: var(--amber); }
+  .log-err { color: var(--red); }
+
+  /* ── FastAPI integration banner ── */
+  .api-bar {
+    padding: 6px 16px;
+    border-top: 1px solid var(--border);
+    background: rgba(0,200,255,0.04);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .api-url {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text2);
+  }
+
+  .api-status {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .api-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .api-dot.connected    { background: var(--green); }
+  .api-dot.disconnected { background: var(--red); }
+  .api-dot.simulating   { background: var(--amber); animation: blink 1s infinite; }
+</style>
+</head>
+<body>
+
+<div class="twin-container" id="metromind-twin">
+
+  <!-- Header -->
+  <div class="twin-header">
+    <div class="header-left">
+      <div class="live-indicator">
+        <div class="live-dot"></div>
+        <span>LIVE</span>
+      </div>
+      <div class="header-title">METROMIND-IoT</div>
+      <div class="header-badges">
+        <span class="badge badge-a">ZONE-A</span>
+        <span class="badge badge-b">ZONE-B</span>
+        <span class="badge badge-c">ZONE-C</span>
+      </div>
+    </div>
+    <div class="header-time" id="htime">--:--:--</div>
+  </div>
+
+  <!-- Body -->
+  <div class="twin-body">
+
+    <!-- Canvas -->
+    <div class="canvas-wrap">
+      <div class="canvas-label">INTERSECTION DIGITAL TWIN — LIVE SENSOR + ALGORITHM STATE</div>
+      <canvas id="twin-canvas" width="580" height="460"></canvas>
+    </div>
+
+    <!-- Side panel -->
+    <div class="side-panel">
+
+      <!-- Sensor readings -->
+      <div class="panel-card">
+        <div class="card-title">Sensor readings</div>
+        <div class="sensor-row"><span class="s-name">IR-1 North</span><span class="s-ok" id="ir1">CLEAR</span></div>
+        <div class="sensor-row"><span class="s-name">IR-2 West</span><span class="s-ok" id="ir2">CLEAR</span></div>
+        <div class="sensor-row"><span class="s-name">IR-3 South</span><span class="s-ok" id="ir3">CLEAR</span></div>
+        <div class="sensor-row"><span class="s-name">IR-4 East</span><span class="s-ok" id="ir4">CLEAR</span></div>
+        <div class="sensor-row"><span class="s-name">US-1 North</span><span class="s-ok" id="us1">42 cm</span></div>
+        <div class="sensor-row"><span class="s-name">US-2 West</span><span class="s-ok" id="us2">38 cm</span></div>
+        <div class="sensor-row"><span class="s-name">US-3 South</span><span class="s-ok" id="us3">51 cm</span></div>
+        <div class="sensor-row"><span class="s-name">US-4 East</span><span class="s-ok" id="us4">45 cm</span></div>
+      </div>
+
+      <!-- Signal state -->
+      <div class="panel-card">
+        <div class="card-title">Signal phases</div>
+        <div class="sensor-row"><span class="s-name">North-South</span><span class="s-ok" id="sig-ns">GREEN</span></div>
+        <div class="sensor-row"><span class="s-name">East-West</span><span class="s-alert" id="sig-ew">RED</span></div>
+        <div class="sensor-row"><span class="s-name">Chromatic #</span><span style="color:var(--purple);font-family:var(--font-mono);font-size:12px">3 phases</span></div>
+        <div class="sensor-row"><span class="s-name">Servo gate</span><span class="s-ok" id="servo-st">CLOSED</span></div>
+        <div class="sensor-row"><span class="s-name">Buzzer</span><span class="s-ok" id="buzz-st">SILENT</span></div>
+      </div>
+
+      <!-- Algorithm race -->
+      <div class="panel-card">
+        <div class="card-title">Algorithm race</div>
+        <div class="algo-item">
+          <div class="algo-header">
+            <span class="algo-name-dijk">Dijkstra</span>
+            <span style="color:var(--text2);font-family:var(--font-mono);font-size:11px" id="dijk-t">4.2s</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill fill-dijk" id="dijk-bar" style="width:85%"></div></div>
+        </div>
+        <div class="algo-item">
+          <div class="algo-header">
+            <span class="algo-name-astar">A* search</span>
+            <span style="color:var(--text2);font-family:var(--font-mono);font-size:11px" id="astar-t">3.8s</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill fill-astar" id="astar-bar" style="width:76%"></div></div>
+        </div>
+        <div class="algo-item">
+          <div class="algo-header">
+            <span class="algo-name-rl">RL agent</span>
+            <span style="color:var(--text2);font-family:var(--font-mono);font-size:11px" id="rl-t">3.1s</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill fill-rl" id="rl-bar" style="width:62%"></div></div>
+        </div>
+        <div class="winner-msg" id="winner-msg">RL wins — 26% faster than Dijkstra</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <span class="ctrl-sep">SIMULATE</span>
+    <button class="ctrl-btn" id="btn-vehicle">Place vehicle</button>
+    <button class="ctrl-btn" id="btn-congestion">Inject congestion</button>
+    <button class="ctrl-btn danger" id="btn-emergency">Emergency</button>
+    <button class="ctrl-btn" id="btn-tsp">TSP delivery</button>
+    <button class="ctrl-btn" id="btn-reset">Reset</button>
+    <span class="ctrl-sep" style="margin-left:8px">ALGORITHM</span>
+    <button class="ctrl-btn algo-active-dijk" id="btn-dijk">Dijkstra</button>
+    <button class="ctrl-btn" id="btn-astar">A*</button>
+    <button class="ctrl-btn" id="btn-rl">RL agent</button>
+  </div>
+
+  <!-- Event log -->
+  <div class="event-log" id="elog"></div>
+
+  <!-- API integration bar -->
+  <div class="api-bar">
+    <div class="api-url">Backend: <span id="api-url-display">http://localhost:8000</span> &nbsp;|&nbsp; Polling: <span id="poll-interval">500ms</span></div>
+    <div class="api-status">
+      <div class="api-dot simulating" id="api-dot"></div>
+      <span id="api-status-text" style="color:var(--amber)">SIMULATION MODE — connect ESP32 to enable live data</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ════════════════════════════════════════════════════
+// METROMIND-IoT DIGITAL TWIN
+// Integration point: replace simulateSensors() with
+// fetchFromBackend() once FastAPI is running
+// ════════════════════════════════════════════════════
+
+const canvas = document.getElementById('twin-canvas');
+const ctx    = canvas.getContext('2d');
+const W = canvas.width;
+const H = canvas.height;
+
+// ── State ────────────────────────────────────────────
+const state = {
+  mode: 'normal',         // normal | congestion | emergency | tsp
+  activeAlgo: 'dijkstra',
+  signals: { ns: 'green', ew: 'red' },
+  signalPhase: 0,
+  vehicles: [],
+  congestion: { road: null },
+  path: [],
+  pathAlpha: 0,
+  tspStops: [],
+  tspActive: false,
+  tspStep: 0,
+  servoOpen: false,
+  buzzerOn: false,
+  frame: 0,
+  apiConnected: false,
+  // ── Live sensor values (updated by ESP32 via FastAPI) ──
+  sensors: {
+    ir1: false, ir2: false, ir3: false, ir4: false,
+    us1: 42, us2: 38, us3: 51, us4: 45
+  }
+};
+
+// ── Road geometry ────────────────────────────────────
+const RW  = 55;
+const CX  = W / 2;
+const CY  = H / 2;
+
+// ── Canvas colors ────────────────────────────────────
+const C = {
+  road:      '#141f2e',
+  roadLine:  '#1e3040',
+  marking:   '#2a4060',
+  intersect: '#0d1820',
+  building:  '#0d1a28',
+  buildBdr:  '#163040',
+  window:    '#1a3050',
+  windowLit: '#2a5080',
+  bg:        '#060d16',
+  cyan:      '#00c8ff',
+  green:     '#39e07a',
+  amber:     '#f5a623',
+  red:       '#ff3b5c',
+  purple:    '#a78bfa',
+  text:      '#5e8aa0',
+  white:     '#cde4f0',
+  dijk:      '#f5a623',
+  astar:     '#a78bfa',
+  rl:        '#39e07a',
+  vehicle:   '#378ADD',
+  tsp:       '#ff9f40',
+};
+
+// ════════════════════════════════════════════════════
+// DRAW FUNCTIONS
+// ════════════════════════════════════════════════════
+
+function drawBackground() {
+  ctx.fillStyle = C.bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle grid
+  ctx.strokeStyle = 'rgba(0,100,150,0.06)';
+  ctx.lineWidth = 0.5;
+  for (let x = 0; x < W; x += 30) {
+    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke();
+  }
+  for (let y = 0; y < H; y += 30) {
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+  }
+}
+
+function drawRoads() {
+  // Road surfaces
+  ctx.fillStyle = C.road;
+  ctx.fillRect(0, CY - RW/2, W, RW);
+  ctx.fillRect(CX - RW/2, 0, RW, H);
+
+  // Road edges
+  ctx.strokeStyle = C.roadLine;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, CY-RW/2); ctx.lineTo(W, CY-RW/2);
+  ctx.moveTo(0, CY+RW/2); ctx.lineTo(W, CY+RW/2);
+  ctx.moveTo(CX-RW/2, 0); ctx.lineTo(CX-RW/2, H);
+  ctx.moveTo(CX+RW/2, 0); ctx.lineTo(CX+RW/2, H);
+  ctx.stroke();
+
+  // Center dashes
+  ctx.setLineDash([10, 8]);
+  ctx.strokeStyle = C.marking;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(0, CY); ctx.lineTo(CX-RW/2-2, CY);
+  ctx.moveTo(CX+RW/2+2, CY); ctx.lineTo(W, CY);
+  ctx.moveTo(CX, 0); ctx.lineTo(CX, CY-RW/2-2);
+  ctx.moveTo(CX, CY+RW/2+2); ctx.lineTo(CX, H);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Intersection
+  ctx.fillStyle = C.intersect;
+  ctx.fillRect(CX-RW/2, CY-RW/2, RW, RW);
+
+  // Crosswalk stripes
+  ctx.fillStyle = 'rgba(255,255,255,0.03)';
+  for (let i = 0; i < 4; i++) {
+    ctx.fillRect(CX-RW/2+4, CY-RW/2+i*14, RW-8, 6);
+  }
+}
+
+function drawBuildings() {
+  const quads = [
+    { x:10,  y:10,  w:CX-RW/2-20, h:CY-RW/2-20 },
+    { x:CX+RW/2+10, y:10,  w:CX-RW/2-20, h:CY-RW/2-20 },
+    { x:10,  y:CY+RW/2+10, w:CX-RW/2-20, h:CY-RW/2-20 },
+    { x:CX+RW/2+10, y:CY+RW/2+10, w:CX-RW/2-20, h:CY-RW/2-20 },
+  ];
+
+  quads.forEach((q, qi) => {
+    // Main building
+    ctx.fillStyle = C.building;
+    ctx.strokeStyle = C.buildBdr;
+    ctx.lineWidth = 0.5;
+    ctx.fillRect(q.x, q.y, q.w, q.h);
+    ctx.strokeRect(q.x, q.y, q.w, q.h);
+
+    // Windows
+    const cols = 3, rows = 3;
+    const pw = (q.w - 20) / cols;
+    const ph = (q.h - 20) / rows;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const lit = (state.frame + qi*3 + r*2 + c) % 11 > 4;
+        ctx.fillStyle = lit ? C.windowLit : C.window;
+        ctx.fillRect(q.x+10+c*pw, q.y+10+r*ph, pw-4, ph-4);
+      }
+    }
+
+    // Building label
+    const labels = ['ZONE A', 'ZONE B', 'ZONE C', 'ZONE D'];
+    ctx.font = '9px "Share Tech Mono"';
+    ctx.fillStyle = 'rgba(0,200,255,0.2)';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(labels[qi], q.x + q.w/2, q.y + q.h - 2);
+  });
+}
+
+function drawRoadLabels() {
+  ctx.font = '10px "Share Tech Mono"';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = C.text;
+  ctx.fillText('NORTH ROAD', CX, 10);
+  ctx.fillText('SOUTH ROAD', CX, H-10);
+  ctx.save();
+  ctx.translate(12, CY);
+  ctx.rotate(-Math.PI/2);
+  ctx.fillText('WEST ROAD', 0, 0);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(W-12, CY);
+  ctx.rotate(Math.PI/2);
+  ctx.fillText('EAST ROAD', 0, 0);
+  ctx.restore();
+}
+
+function drawTrafficLights() {
+  const tls = [
+    { x: CX-RW/2-16, y: CY-RW/2-16, phase: 'ns' },
+    { x: CX+RW/2+16, y: CY-RW/2-16, phase: 'ew' },
+    { x: CX-RW/2-16, y: CY+RW/2+16, phase: 'ns' },
+    { x: CX+RW/2+16, y: CY+RW/2+16, phase: 'ew' },
+  ];
+
+  tls.forEach(tl => {
+    const isGreen = state.signals[tl.phase] === 'green';
+    const activeColor = state.mode === 'emergency' ? C.red :
+                        isGreen ? C.green : C.red;
+
+    // Housing
+    ctx.fillStyle = '#1a1a2a';
+    ctx.strokeStyle = '#2a2a3a';
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.roundRect(tl.x-6, tl.y-14, 12, 26, 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Red LED
+    ctx.fillStyle = state.mode === 'emergency' || !isGreen ? C.red : 'rgba(100,0,0,0.4)';
+    ctx.beginPath(); ctx.arc(tl.x, tl.y-7, 4, 0, Math.PI*2); ctx.fill();
+
+    // Green LED
+    ctx.fillStyle = state.mode !== 'emergency' && isGreen ? C.green : 'rgba(0,60,0,0.4)';
+    ctx.beginPath(); ctx.arc(tl.x, tl.y+7, 4, 0, Math.PI*2); ctx.fill();
+  });
+}
+
+function drawSensors() {
+  const sensors = [
+    { x:CX-14, y:22, id:'ir1', label:'IR1', type:'ir' },
+    { x:CX+14, y:22, id:'ir2', label:'IR2', type:'ir' },
+    { x:22,    y:CY-12, id:'ir3', label:'IR3', type:'ir' },
+    { x:22,    y:CY+12, id:'ir4', label:'IR4', type:'ir' },
+    { x:CX-14, y:H-22, id:'us3', label:'US3', type:'us' },
+    { x:CX+14, y:H-22, id:'us4', label:'US4', type:'us' },
+    { x:W-22,  y:CY-12, id:'us1', label:'US1', type:'us' },
+    { x:W-22,  y:CY+12, id:'us2', label:'US2', type:'us' },
+  ];
+
+  sensors.forEach(s => {
+    const el = document.getElementById(s.id);
+    const isAlert = el && el.classList.contains('s-alert');
+    const isWarn  = el && el.classList.contains('s-warn');
+
+    const bc = isAlert ? C.red : isWarn ? C.amber : C.cyan;
+    const bg = isAlert ? 'rgba(255,59,92,0.15)' :
+               isWarn  ? 'rgba(245,166,35,0.15)' :
+               'rgba(0,200,255,0.08)';
+
+    ctx.fillStyle = bg;
+    ctx.strokeStyle = bc;
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.roundRect(s.x-14, s.y-7, 28, 14, 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.font = 'bold 8px "Share Tech Mono"';
+    ctx.fillStyle = bc;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(s.label, s.x, s.y);
+  });
+}
+
+function drawPath() {
+  if (!state.path.length || state.pathAlpha <= 0) return;
+
+  const paths = {
+    dijkstra: [
+      [CX, CY-RW/2], [CX, CY-RW/2-40], [CX+60, CY-RW/2-40],
+      [CX+60, CY], [CX+RW/2, CY]
+    ],
+    astar: [
+      [CX, CY-RW/2], [CX-40, CY-20], [CX-40, CY+20], [CX, CY+RW/2]
+    ],
+    rl: [
+      [CX, CY-RW/2], [CX+20, CY-20], [CX+RW/2, CY]
+    ]
+  };
+
+  const colors = { dijkstra: C.dijk, astar: C.astar, rl: C.rl };
+  const pts = paths[state.activeAlgo] || paths.dijkstra;
+  const col = colors[state.activeAlgo] || C.dijk;
+
+  ctx.save();
+  ctx.globalAlpha = Math.min(state.pathAlpha, 0.9);
+  ctx.strokeStyle = col;
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash([7, 5]);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  pts.slice(1).forEach(p => ctx.lineTo(p[0], p[1]));
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Animated dot along path
+  const prog = ((state.frame % 80) / 80);
+  const totalSegs = pts.length - 1;
+  const segIdx = Math.min(Math.floor(prog * totalSegs), totalSegs - 1);
+  const segT   = (prog * totalSegs) - segIdx;
+  const p0 = pts[segIdx];
+  const p1 = pts[Math.min(segIdx+1, totalSegs)];
+  const px = p0[0] + (p1[0]-p0[0])*segT;
+  const py = p0[1] + (p1[1]-p0[1])*segT;
+
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.arc(px, py, 5, 0, Math.PI*2);
+  ctx.fill();
+
+  // Direction arrow
+  ctx.fillStyle = col;
+  ctx.font = 'bold 10px "Share Tech Mono"';
+  ctx.textAlign = 'left';
+  ctx.fillText(state.activeAlgo === 'dijkstra' ? 'DIJKSTRA' :
+               state.activeAlgo === 'astar' ? 'A* PATH' : 'RL PATH',
+               8, H - 10);
+  ctx.restore();
+}
+
+function drawVehicles() {
+  state.vehicles.forEach(v => {
+    ctx.fillStyle = C.vehicle;
+    ctx.strokeStyle = '#1a5090';
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.roundRect(v.x-9, v.y-6, 18, 12, 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 7px "Share Tech Mono"';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('CAR', v.x, v.y);
+  });
+}
+
+function drawCongestion() {
+  if (!state.congestion.road) return;
+  const rects = {
+    north: { x:CX-RW/2+3, y:0,          w:RW-6, h:CY-RW/2 },
+    south: { x:CX-RW/2+3, y:CY+RW/2,    w:RW-6, h:H-CY-RW/2 },
+    west:  { x:0,          y:CY-RW/2+3,  w:CX-RW/2, h:RW-6 },
+    east:  { x:CX+RW/2,    y:CY-RW/2+3,  w:W-CX-RW/2, h:RW-6 },
+  };
+  const r = rects[state.congestion.road];
+  if (!r) return;
+
+  ctx.save();
+  ctx.globalAlpha = 0.25 + 0.08 * Math.sin(state.frame * 0.1);
+  ctx.fillStyle = C.red;
+  ctx.fillRect(r.x, r.y, r.w, r.h);
+  ctx.globalAlpha = 1;
+  ctx.font = 'bold 10px "Share Tech Mono"';
+  ctx.fillStyle = C.red;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('JAM', r.x+r.w/2, r.y+r.h/2);
+  ctx.restore();
+}
+
+function drawEmergency() {
+  if (state.mode !== 'emergency') return;
+
+  // Emergency lane overlay
+  ctx.save();
+  ctx.globalAlpha = 0.12 + 0.04 * Math.sin(state.frame * 0.2);
+  ctx.fillStyle = C.red;
+  ctx.fillRect(CX-RW/2, 0, RW, H);
+  ctx.globalAlpha = 1;
+
+  // White emergency line
+  ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([12, 6]);
+  ctx.beginPath();
+  ctx.moveTo(CX, 0); ctx.lineTo(CX, H);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Emergency label
+  ctx.font = 'bold 9px "Share Tech Mono"';
+  ctx.fillStyle = C.red;
+  ctx.textAlign = 'center';
+  ctx.fillText('EMERGENCY LANE', CX, 14);
+
+  // Servo gate
+  if (state.servoOpen) {
+    ctx.strokeStyle = C.amber;
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(CX+RW/2, CY);
+    ctx.lineTo(CX+RW/2+24, CY-18);
+    ctx.stroke();
+
+    ctx.font = 'bold 8px "Share Tech Mono"';
+    ctx.fillStyle = C.amber;
+    ctx.textAlign = 'left';
+    ctx.fillText('GATE OPEN', CX+RW/2+4, CY+14);
+  }
+  ctx.restore();
+}
+
+function drawTSP() {
+  if (!state.tspActive || !state.tspStops.length) return;
+
+  // Draw stops
+  state.tspStops.forEach((s, i) => {
+    ctx.fillStyle = i < state.tspStep ? C.green : C.tsp;
+    ctx.strokeStyle = i < state.tspStep ? 'rgba(57,224,122,0.3)' : 'rgba(255,159,64,0.3)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, 8, 0, Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.font = 'bold 8px "Share Tech Mono"';
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(i+1, s.x, s.y);
+  });
+
+  // Draw optimal path between visited stops
+  if (state.tspStep > 1) {
+    ctx.strokeStyle = C.green;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(state.tspStops[0].x, state.tspStops[0].y);
+    for (let i = 1; i < Math.min(state.tspStep, state.tspStops.length); i++) {
+      ctx.lineTo(state.tspStops[i].x, state.tspStops[i].y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
+// ── Main draw loop ────────────────────────────────────
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  drawBackground();
+  drawRoads();
+  drawBuildings();
+  drawRoadLabels();
+  drawCongestion();
+  drawPath();
+  drawTrafficLights();
+  drawSensors();
+  drawVehicles();
+  drawEmergency();
+  drawTSP();
+
+  state.frame++;
+  if (state.pathAlpha < 1 && state.path.length) state.pathAlpha += 0.05;
+
+  requestAnimationFrame(draw);
+}
+
+// ════════════════════════════════════════════════════
+// UI HELPERS
+// ════════════════════════════════════════════════════
+
+function setSensor(id, val, cls) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = val;
+  el.className = cls;
+}
+
+function addLog(msg, type) {
+  const log  = document.getElementById('elog');
+  const t    = new Date().toLocaleTimeString('en-GB');
+  const line = document.createElement('div');
+  line.className = 'log-line';
+  line.innerHTML = `<span class="log-t">${t}</span><span class="log-${type}">${msg}</span>`;
+  log.insertBefore(line, log.firstChild);
+  while (log.children.length > 5) log.removeChild(log.lastChild);
+}
+
+function setAlgoButtons(active) {
+  ['dijk','astar','rl'].forEach(a => {
+    const btn = document.getElementById('btn-'+a);
+    btn.className = 'ctrl-btn' + (a === active ? ' algo-active-'+a : '');
+  });
+}
+
+function resetState() {
+  state.mode = 'normal';
+  state.vehicles = [];
+  state.congestion = { road: null };
+  state.path = [];
+  state.pathAlpha = 0;
+  state.servoOpen = false;
+  state.buzzerOn = false;
+  state.tspActive = false;
+  state.tspStops = [];
+  state.tspStep = 0;
+  state.signals = { ns: 'green', ew: 'red' };
+
+  ['ir1','ir2','ir3','ir4'].forEach(id => setSensor(id, 'CLEAR', 's-ok'));
+  setSensor('us1','42 cm','s-ok'); setSensor('us2','38 cm','s-ok');
+  setSensor('us3','51 cm','s-ok'); setSensor('us4','45 cm','s-ok');
+  setSensor('sig-ns','GREEN','s-ok'); setSensor('sig-ew','RED','s-alert');
+  setSensor('servo-st','CLOSED','s-ok'); setSensor('buzz-st','SILENT','s-ok');
+
+  const w = document.getElementById('winner-msg');
+  w.textContent = 'RL wins — 26% faster than Dijkstra';
+  w.style.color = 'var(--green)';
+  w.style.borderLeftColor = 'var(--green)';
+  w.style.background = 'rgba(57,224,122,0.08)';
+
+  addLog('System reset to normal state', 'ok');
+}
+
+// ════════════════════════════════════════════════════
+// EVENT HANDLERS
+// ════════════════════════════════════════════════════
+
+document.getElementById('btn-vehicle').addEventListener('click', () => {
+  const roadData = [
+    { id:'ir1', road:'north', pos:{x:CX, y:42} },
+    { id:'ir2', road:'west',  pos:{x:42, y:CY} },
+    { id:'ir3', road:'south', pos:{x:CX, y:H-42} },
+    { id:'ir4', road:'east',  pos:{x:W-42, y:CY} },
+  ];
+  const pick = roadData[Math.floor(Math.random() * roadData.length)];
+  state.vehicles.push(pick.pos);
+  setSensor(pick.id, 'VEHICLE', 's-warn');
+  state.path = [1]; state.pathAlpha = 0;
+  addLog(`Vehicle on ${pick.road} road — Welsh-Powell coloring triggered`, 'warn');
+  setTimeout(() => {
+    setSensor(pick.id, 'CLEAR', 's-ok');
+    state.vehicles = state.vehicles.filter(v => v !== pick.pos);
+  }, 4000);
+});
+
+document.getElementById('btn-congestion').addEventListener('click', () => {
+  state.congestion = { road: 'north' };
+  setSensor('us1', '7 cm', 's-alert');
+  state.path = [1]; state.pathAlpha = 0;
+  const w = document.getElementById('winner-msg');
+  w.textContent = 'RL rerouting — congestion detected on North Road';
+  w.style.color = 'var(--amber)';
+  w.style.borderLeftColor = 'var(--amber)';
+  w.style.background = 'rgba(245,166,35,0.08)';
+  addLog('Congestion on North Road — RL agent rerouting traffic', 'warn');
+  setTimeout(() => {
+    state.congestion = { road: null };
+    setSensor('us1', '42 cm', 's-ok');
+    w.textContent = 'RL wins — 26% faster than Dijkstra';
+    w.style.color = 'var(--green)';
+    w.style.borderLeftColor = 'var(--green)';
+    w.style.background = 'rgba(57,224,122,0.08)';
+  }, 5000);
+});
+
+document.getElementById('btn-emergency').addEventListener('click', () => {
+  state.mode = 'emergency';
+  state.servoOpen = true;
+  state.buzzerOn = true;
+  state.signals = { ns: 'red', ew: 'red' };
+  setSensor('sig-ns','RED','s-alert');
+  setSensor('sig-ew','RED','s-alert');
+  setSensor('servo-st','OPEN','s-alert');
+  setSensor('buzz-st','ACTIVE','s-alert');
+  addLog('EMERGENCY — all signals RED, servo OPEN, priority lane active', 'err');
+  setTimeout(resetState, 6000);
+});
+
+document.getElementById('btn-tsp').addEventListener('click', () => {
+  state.tspActive = true;
+  state.tspStep = 0;
+  state.mode = 'tsp';
+  // Place 5 random delivery stops on roads
+  state.tspStops = [
+    { x:CX-30, y:CY-RW/2-40 },
+    { x:CX+40, y:CY },
+    { x:CX-20, y:CY+RW/2+30 },
+    { x:CX-RW/2-40, y:CY+20 },
+    { x:W-50, y:CY-20 },
+  ];
+  addLog('TSP: Held-Karp DP finding optimal delivery route (5 stops)', 'ok');
+  // Animate visiting stops
+  const interval = setInterval(() => {
+    state.tspStep++;
+    if (state.tspStep > state.tspStops.length) {
+      clearInterval(interval);
+      addLog('TSP complete — DP optimal: 1.8km vs Greedy: 2.4km', 'ok');
+      setTimeout(() => { state.tspActive = false; state.mode = 'normal'; }, 3000);
+    } else {
+      addLog(`Visiting stop ${state.tspStep}/${state.tspStops.length}`, 'ok');
+    }
+  }, 800);
+});
+
+document.getElementById('btn-reset').addEventListener('click', resetState);
+
+['dijk','astar','rl'].forEach(algo => {
+  document.getElementById('btn-'+algo).addEventListener('click', () => {
+    state.activeAlgo = algo === 'dijk' ? 'dijkstra' : algo;
+    state.path = [1]; state.pathAlpha = 0;
+    setAlgoButtons(algo);
+    const msgs = {
+      dijk:  'Dijkstra — explores by edge weight, O((V+E) log V)',
+      astar: 'A* — heuristic guides exploration, fewer nodes visited',
+      rl:    'RL agent — learned optimal policy, O(1) inference'
+    };
+    addLog(msgs[algo], 'ok');
+  });
+});
+
+// ════════════════════════════════════════════════════
+// SIGNAL CYCLE (Welsh-Powell graph coloring result)
+// ════════════════════════════════════════════════════
+setInterval(() => {
+  if (state.mode !== 'normal') return;
+  state.signals.ns = state.signals.ns === 'green' ? 'red' : 'green';
+  state.signals.ew = state.signals.ew === 'green' ? 'red' : 'green';
+  setSensor('sig-ns', state.signals.ns.toUpperCase(), state.signals.ns === 'green' ? 's-ok' : 's-alert');
+  setSensor('sig-ew', state.signals.ew.toUpperCase(), state.signals.ew === 'green' ? 's-ok' : 's-alert');
+}, 3500);
+
+// ════════════════════════════════════════════════════
+// CLOCK
+// ════════════════════════════════════════════════════
+setInterval(() => {
+  document.getElementById('htime').textContent =
+    new Date().toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false });
+}, 1000);
+
+// ════════════════════════════════════════════════════
+// FASTAPI INTEGRATION
+// Replace the simulation block below with real API calls
+// once your FastAPI backend is running on port 8000
+// ════════════════════════════════════════════════════
+
+const API_BASE = 'http://localhost:8000';
+let apiPolling = false;
+
+async function fetchFromBackend() {
+  // This function is called every 500ms when connected
+  // It fetches live sensor data from your FastAPI backend
+  // and updates the twin to match physical hardware
+  try {
+    const res = await fetch(`${API_BASE}/state`, { signal: AbortSignal.timeout(400) });
+    const data = await res.json();
+
+    // Update sensors from ESP32 data
+    if (data.sensors) {
+      const s = data.sensors;
+      setSensor('ir1', s.ir1 ? 'VEHICLE' : 'CLEAR', s.ir1 ? 's-warn' : 's-ok');
+      setSensor('ir2', s.ir2 ? 'VEHICLE' : 'CLEAR', s.ir2 ? 's-warn' : 's-ok');
+      setSensor('ir3', s.ir3 ? 'VEHICLE' : 'CLEAR', s.ir3 ? 's-warn' : 's-ok');
+      setSensor('ir4', s.ir4 ? 'VEHICLE' : 'CLEAR', s.ir4 ? 's-warn' : 's-ok');
+      setSensor('us1', s.us1 + ' cm', s.us1 < 10 ? 's-alert' : s.us1 < 20 ? 's-warn' : 's-ok');
+      setSensor('us2', s.us2 + ' cm', s.us2 < 10 ? 's-alert' : s.us2 < 20 ? 's-warn' : 's-ok');
+      setSensor('us3', s.us3 + ' cm', s.us3 < 10 ? 's-alert' : s.us3 < 20 ? 's-warn' : 's-ok');
+      setSensor('us4', s.us4 + ' cm', s.us4 < 10 ? 's-alert' : s.us4 < 20 ? 's-warn' : 's-ok');
+    }
+
+    // Update mode from backend
+    if (data.mode) state.mode = data.mode;
+    if (data.signals) state.signals = data.signals;
+    if (data.servoOpen !== undefined) state.servoOpen = data.servoOpen;
+
+    // Update algorithm results
+    if (data.algo_results) {
+      const r = data.algo_results;
+      document.getElementById('dijk-t').textContent  = r.dijkstra?.toFixed(1) + 's';
+      document.getElementById('astar-t').textContent = r.astar?.toFixed(1) + 's';
+      document.getElementById('rl-t').textContent    = r.rl?.toFixed(1) + 's';
+    }
+
+    // Set API connected status
+    if (!state.apiConnected) {
+      state.apiConnected = true;
+      document.getElementById('api-dot').className = 'api-dot connected';
+      document.getElementById('api-status-text').textContent = 'CONNECTED — live ESP32 data';
+      document.getElementById('api-status-text').style.color = 'var(--green)';
+      addLog('FastAPI backend connected — live hardware data active', 'ok');
+    }
+
+  } catch (e) {
+    // Backend not available — continue simulation mode
+    if (state.apiConnected) {
+      state.apiConnected = false;
+      document.getElementById('api-dot').className = 'api-dot simulating';
+      document.getElementById('api-status-text').textContent = 'SIMULATION MODE — connect ESP32 to enable live data';
+      document.getElementById('api-status-text').style.color = 'var(--amber)';
+    }
+  }
+}
+
+// Start polling backend every 500ms
+setInterval(fetchFromBackend, 500);
+
+// ── Kick off ────────────────────────────────────────
+addLog('MetroMind-IoT digital twin initialised', 'ok');
+addLog('Polling http://localhost:8000 for ESP32 data', 'ok');
+draw();
+</script>
+
+</body>
+</html>

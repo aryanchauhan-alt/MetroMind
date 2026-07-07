@@ -68,6 +68,7 @@ function MapView({
   onDestinationSet = null,
   isSelectingOrigin = false,
   isSelectingDestination = false,
+  onRouteFetched = null,
   className = '',
 }) {
   const mapRef = useRef(null)
@@ -111,6 +112,9 @@ function MapView({
               coordinates={route.coordinates}
               visitedNodes={visitedNodes}
               algorithm={route.algorithm}
+              actualOrigin={origin}
+              actualDestination={destination}
+              onRouteFetched={onRouteFetched}
             />
           </>
         )}

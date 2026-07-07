@@ -377,4 +377,42 @@ export const theoryData = {
       },
     },
   },
+
+  skyline: {
+    id: 'skyline',
+    name: "Skyline (Pareto) Filtering",
+    concept: 'Reduces decision space by filtering out "dominated" options. If the North road clears fewer cars AND has been waiting less time than the East road, then North is objectively worse and is pruned from consideration. We evaluate roads one by one (North, South, East, West) individually to filter out the bad options.',
+    useCase: 'Traffic Signal Selection — quickly eliminate non-critical roads so the AI only evaluates the most urgent directions across the city.',
+    complexity: 'O(N²)',
+    exampleGraphs: {
+      'Individual Roads': {
+        nodes: [
+          { id: 'North Road', x: 450, y: 100, label: 'Queue: 18, Wait: 25s', color: 'text-thonik-black' },
+          { id: 'East Road', x: 700, y: 250, label: 'Queue: 2, Wait: 10s', color: 'text-thonik-black' },
+          { id: 'South Road', x: 450, y: 400, label: 'Queue: 12, Wait: 45s', color: 'text-thonik-black' },
+          { id: 'West Road', x: 200, y: 250, label: 'Queue: 8, Wait: 15s', color: 'text-thonik-black' },
+        ],
+        edges: [],
+      },
+    },
+  },
+
+  ucb: {
+    id: 'ucb',
+    name: "UCB (Upper Confidence Bound)",
+    concept: 'A Multi-Armed Bandit algorithm that balances Exploitation (picking the historically best green light road) with Exploration (testing roads we haven\'t tried in a while). Score = Q(a) + c * sqrt(ln(t) / N(a)). We treat North, South, East, and West as completely separate options and evaluate them one by one to find the absolute best individual road.',
+    useCase: 'Adaptive Traffic Lights — continuously learns which individual road clears the most cars, adapting instantly to rush hour changes.',
+    complexity: 'O(1) per step',
+    exampleGraphs: {
+      'Traffic Lights': {
+        nodes: [
+          { id: 'North Road', x: 450, y: 100, label: 'Reward: 18.5, Visits: 10', color: 'text-thonik-black' },
+          { id: 'East Road', x: 700, y: 250, label: 'Reward: 6.2, Visits: 3', color: 'text-thonik-black' },
+          { id: 'South Road', x: 450, y: 400, label: 'Reward: 14.1, Visits: 8', color: 'text-thonik-black' },
+          { id: 'West Road', x: 200, y: 250, label: 'Reward: 2.1, Visits: 1', color: 'text-thonik-black' },
+        ],
+        edges: [],
+      },
+    },
+  },
 }

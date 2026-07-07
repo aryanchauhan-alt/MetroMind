@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { GitBranch, Play, Brain, MapPin, Target, Network, Zap } from 'lucide-react'
+import { GitBranch, Play, Pause, SkipBack, SkipForward, RotateCcw, Brain, MapPin, Target, Network, Zap } from 'lucide-react'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 import StepVisualizer from '../components/algorithms/StepVisualizer'
 import AlgorithmSteps from '../components/visualizations/AlgorithmSteps'
@@ -15,8 +15,8 @@ function AlgorithmsPage() {
   const [loading, setLoading] = useState(true)
 
   // Execution state — defaults to SW corner (node 7) and NE corner (node 3)
-  const [origin, setOrigin] = useState({ lat: 0.2, lng: 0.2 })
-  const [destination, setDestination] = useState({ lat: 0.8, lng: 0.8 })
+  const [origin, setOrigin] = useState({ lat: 12.9252, lng: 77.6145 })
+  const [destination, setDestination] = useState({ lat: 12.9452, lng: 77.6345 })
   const [deliveryPoints, setDeliveryPoints] = useState([])
   const [selectionMode, setSelectionMode] = useState(null)
   const [edgeOverrides, setEdgeOverrides] = useState({})
@@ -25,7 +25,7 @@ function AlgorithmsPage() {
   const [steps, setSteps] = useState([])
   const [currentStep, setCurrentStep] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
-  const [speed, setSpeed] = useState(100)
+  const [speed, setSpeed] = useState(600)
   const [executing, setExecuting] = useState(false)
   const [metrics, setMetrics] = useState(null)
 
@@ -88,6 +88,9 @@ function AlgorithmsPage() {
         body = undefined
       } else if (selectedAlgo.id === 'knapsack') {
         endpoint = `/api/algorithms/knapsack?include_steps=true&budget=${knapsackBudget}&max_edges=20&use_micro_graph=true`
+        body = undefined
+      } else if (selectedAlgo.id === 'traffic_control') {
+        endpoint = `/api/algorithms/traffic_control?include_steps=true`
         body = undefined
       } else if (['tsp','nearest','2opt','heldkarp'].includes(selectedAlgo.id)) {
         endpoint = `/api/algorithms/tsp?algorithm=2opt&include_steps=true&use_micro_graph=true`
@@ -168,9 +171,24 @@ function AlgorithmsPage() {
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
         <h2 className="text-5xl lg:text-6xl font-display mb-2">SIMULATION ENGINE</h2>
         <div className="w-full h-2 bg-thonik-black mb-4" />
-        <p className="text-lg font-bold max-w-3xl">
+        <p className="text-lg font-bold max-w-3xl mb-8">
           Select an algorithm, set source & destination on the city map, inject congestion, and execute to watch the algorithm find the optimal path in real-time.
         </p>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <a href="https://patil-archit.github.io/TSP/" target="_blank" rel="noreferrer" 
+            className="block text-center font-display text-2xl p-4 border-4 border-thonik-black bg-thonik-white text-thonik-black transition-transform hover:-translate-y-1 hover:-translate-x-1 hover:shadow-[6px_6px_0px_#000]">
+            ▶ 3D TSP SIMULATION
+          </a>
+          <a href="https://patil-archit.github.io/Astar/" target="_blank" rel="noreferrer" 
+            className="block text-center font-display text-2xl p-4 border-4 border-thonik-black bg-thonik-accent text-thonik-white transition-transform hover:-translate-y-1 hover:-translate-x-1 hover:shadow-[6px_6px_0px_#000]">
+            ▶ 3D A* SIMULATION
+          </a>
+          <a href="https://patil-archit.github.io/Dijkstras/" target="_blank" rel="noreferrer" 
+            className="block text-center font-display text-2xl p-4 border-4 border-thonik-black bg-thonik-black text-thonik-white transition-transform hover:-translate-y-1 hover:-translate-x-1 hover:shadow-[6px_6px_0px_#e94560]">
+            ▶ 3D DIJKSTRA'S SIMULATION
+          </a>
+        </div>
       </motion.div>
 
       {/* ── Selection Mode Banner ─────────────────────────── */}
@@ -187,7 +205,7 @@ function AlgorithmsPage() {
       )}
 
       {/* ── City Map ──────────────────────────────────────── */}
-      <div className="brutalist-panel brutalist-shadow border-4 border-thonik-black mb-8" style={{ height: '750px' }}>
+      <div className="brutalist-panel brutalist-shadow border-4 border-thonik-black mb-8 relative" style={{ height: '750px' }}>
         <TrafficSimulation
           steps={steps}
           currentStep={currentStep}
@@ -202,6 +220,24 @@ function AlgorithmsPage() {
           knapsackBudget={knapsackBudget}
           knapsackItems={result?.result?.all_items || result?.all_items || []}
         />
+        
+        {/* Floating Playback Controls Overlay */}
+        {steps.length > 0 && (
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-thonik-white border-4 border-thonik-black p-2 flex items-center gap-3 shadow-[4px_4px_0_#000]">
+            <button onClick={() => { setCurrentStep(0); setIsPlaying(false) }} className="p-2 border-2 border-thonik-black hover:bg-gray-100 disabled:opacity-50" disabled={currentStep === 0}>
+               <RotateCcw className="w-5 h-5 text-thonik-black" />
+            </button>
+            <button onClick={() => setCurrentStep(Math.max(0, currentStep - 1))} className="p-2 border-2 border-thonik-black hover:bg-gray-100 disabled:opacity-50" disabled={currentStep === 0}>
+               <SkipBack className="w-5 h-5 text-thonik-black" />
+            </button>
+            <button onClick={() => setIsPlaying(!isPlaying)} className="p-2 px-6 bg-thonik-black text-thonik-white border-2 border-thonik-black hover:bg-thonik-accent hover:text-thonik-black transition-colors">
+               {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+            </button>
+            <button onClick={() => setCurrentStep(Math.min(steps.length - 1, currentStep + 1))} className="p-2 border-2 border-thonik-black hover:bg-gray-100 disabled:opacity-50" disabled={currentStep >= steps.length - 1}>
+               <SkipForward className="w-5 h-5 text-thonik-black" />
+            </button>
+          </div>
+        )}
       </div>
 
       {/* ── Metrics Row ───────────────────────────────────── */}

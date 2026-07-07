@@ -4,13 +4,15 @@ import { Activity, GitMerge, BarChart2 } from 'lucide-react'
 
 function ThonikNav() {
   const location = useLocation()
-  
-  const navItems = [
-    { name: 'ALGORITHMS', path: '/algorithms', icon: Activity },
-    { name: 'THEORY', path: '/theory', icon: GitMerge },
-    { name: 'ROUTING', path: '/routing', icon: GitMerge },
-    { name: 'RACE', path: '/comparison', icon: BarChart2 },
-  ]
+    const navItems = [
+      { name: 'DASHBOARD', path: '/dashboard', icon: Activity },
+      { name: 'ALGORITHMS', path: '/algorithms', icon: Activity },
+      { name: 'THEORY', path: '/theory', icon: GitMerge },
+      { name: 'ROUTING', path: '/routing', icon: GitMerge },
+      { name: 'RACE', path: '/comparison', icon: BarChart2 },
+      { name: 'ANALYTICS', path: '/analytics', icon: BarChart2 },
+      { name: 'REPLAY', path: '/replay', icon: Activity },
+    ]
 
   return (
     <nav className="w-full border-b-8 border-thonik-black bg-thonik-white sticky top-0 z-50">

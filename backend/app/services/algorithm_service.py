@@ -20,8 +20,9 @@ from app.utils.geo_utils import find_nearest_node, get_node_coordinates
 
 
 class AlgorithmService:
-    def __init__(self, graph: nx.MultiDiGraph):
+    def __init__(self, graph: nx.MultiDiGraph, mqtt_service=None):
         self.graph = graph
+        self.mqtt_service = mqtt_service
 
     def get_algorithm_info(self) -> Dict[str, Any]:
         """Get information about all available algorithms."""
@@ -99,6 +100,15 @@ class AlgorithmService:
                     "description": "Message-passing GNN for path prediction",
                     "complexity": "O(layers × (V + E))",
                     "optimal": "Approximate",
+                    "available": True,
+                },
+                {
+                    "id": "traffic_control",
+                    "name": "UCB + Skyline Traffic Control",
+                    "category": "simulation",
+                    "description": "Simulates multi-armed bandit traffic light scheduling across the city",
+                    "complexity": "O(N²)",
+                    "optimal": "Dynamic",
                     "available": True,
                 },
             ],
@@ -592,6 +602,13 @@ class AlgorithmService:
             step_data["current_lng"] = lng
 
             await step_callback(step_data)
+            
+            # Emit physical trigger if evaluating Node 5
+            if self.mqtt_service and current == 5:
+                # Trigger physical Node 5 LEDs
+                self.mqtt_service.client.publish("city/led/zone_a/led-1", json.dumps({"color": "blue"}))
+                self.mqtt_service.client.publish("city/control/tft", json.dumps({"line1": f"Algo: {algorithm.value}", "line2": "Evaluating N-5"}))
+                
             await asyncio.sleep(delay_ms / 1000)
 
         await step_callback({

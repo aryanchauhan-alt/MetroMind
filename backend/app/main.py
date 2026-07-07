@@ -3,21 +3,27 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
 from app.config import get_settings
-from app.api.routes import graph, routing, algorithms, websocket
+from app.api.routes import graph, routing, algorithms, websocket, analytics
 
 settings = get_settings()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: Load graph data
-    from app.core.graph_loader import load_graph, create_micro_graph
-    app.state.graph = load_graph()
-    app.state.micro_graph = create_micro_graph()
-    print(f"Graph loaded: {app.state.graph.number_of_nodes()} nodes, {app.state.graph.number_of_edges()} edges")
-    print(f"Micro-Graph loaded: {app.state.micro_graph.number_of_nodes()} nodes")
+    # Startup: Load SSOT graph
+    from app.core.graph_loader import create_city_graph
+    from app.services.mqtt_service import MQTTService
+    
+    app.state.graph = create_city_graph()
+    print(f"SSOT City Graph loaded: {app.state.graph.number_of_nodes()} nodes, {app.state.graph.number_of_edges()} edges")
+    
+    # Startup: MQTT Service
+    app.state.mqtt_service = MQTTService(app.state.graph)
+    app.state.mqtt_service.start()
+    
     yield
     # Shutdown: Cleanup
+    app.state.mqtt_service.stop()
     print("Shutting down MetroMind...")
 
 
@@ -42,6 +48,7 @@ app.include_router(graph.router, prefix="/api/graph", tags=["Graph"])
 app.include_router(routing.router, prefix="/api/routing", tags=["Routing"])
 app.include_router(algorithms.router, prefix="/api/algorithms", tags=["Algorithms"])
 app.include_router(websocket.router, prefix="/ws", tags=["WebSocket"])
+app.include_router(analytics.router, prefix="/api/analytics", tags=["Analytics"])
 
 
 @app.get("/", tags=["Health"])
@@ -57,6 +64,7 @@ async def root():
             "edges": graph.number_of_edges(),
         },
     }
+
 
 
 @app.get("/health", tags=["Health"])

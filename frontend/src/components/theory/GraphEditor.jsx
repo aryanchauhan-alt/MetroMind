@@ -217,13 +217,13 @@ export default function GraphEditor({
           let fill = '#fff', stroke = '#1a1a1a', textFill = '#1a1a1a'
           if (nodeColor !== undefined) {
             fill = GRAPH_COLORS[nodeColor % GRAPH_COLORS.length]
-            textFill = '#fff'
+            textFill = '#1a1a1a'
           } else if (isCurrent) {
             fill = '#eab308'; stroke = '#eab308'
           } else if (isOnPath) {
-            fill = '#22c55e'; textFill = '#fff'; stroke = '#22c55e'
+            fill = '#22c55e'; textFill = '#1a1a1a'; stroke = '#22c55e'
           } else if (isSource) {
-            fill = '#22c55e'; textFill = '#fff'; stroke = '#16a34a'
+            fill = '#22c55e'; textFill = '#1a1a1a'; stroke = '#16a34a'
           } else if (isDest) {
             fill = '#ef4444'; textFill = '#fff'; stroke = '#dc2626'
           } else if (isFrontier) {
@@ -300,7 +300,7 @@ export default function GraphEditor({
               {/* Node label */}
               {node.label && (
                 <text x={node.x} y={node.y + NODE_R + 16} textAnchor="middle"
-                  fill="#666" fontSize="10" fontFamily="system-ui">{node.label}</text>
+                  fill="#000" fontSize="10" fontFamily="system-ui" fontWeight="bold">{node.label}</text>
               )}
             </g>
           )

@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query, Request
 import networkx as nx
 
 from app.core.dependencies import get_graph
-from app.core.graph_loader import clear_cache, get_graph_stats
+from app.core.graph_loader import get_graph_stats
 from app.services.graph_service import GraphService
 from app.models.schemas import GraphData, Node, Coordinate
 
@@ -29,14 +29,6 @@ async def get_graph_data(
     service: GraphService = Depends(get_graph_service),
 ):
     return service.get_graph_data(limit=limit)
-
-@router.get("/micro", response_model=GraphData)
-async def get_micro_graph_data(
-    request: Request
-):
-    micro_graph = request.app.state.micro_graph
-    service = GraphService(micro_graph)
-    return service.get_graph_data(limit=100)
 
 @router.get("/bounds")
 async def get_graph_bounds(service: GraphService = Depends(get_graph_service)):
@@ -88,10 +80,3 @@ async def get_subgraph(
     return service.get_subgraph(lat, lng, radius)
 
 
-@router.post("/cache/clear")
-async def clear_graph_cache():
-    cleared = clear_cache()
-    return {
-        "cleared": cleared,
-        "message": "Cache cleared" if cleared else "No cache to clear",
-    }

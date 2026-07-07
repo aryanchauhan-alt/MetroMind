@@ -5,6 +5,9 @@ import TheoryPage from './pages/TheoryPage'
 import RoutingPage from './pages/RoutingPage'
 import AlgorithmsPage from './pages/AlgorithmsPage'
 import ComparisonPage from './pages/ComparisonPage'
+import DashboardPage from './pages/DashboardPage'
+import AnalyticsPage from './pages/AnalyticsPage'
+import ReplayPage from './pages/ReplayPage'
 
 function App() {
   return (
@@ -17,6 +20,9 @@ function App() {
           <Route path="/routing" element={<RoutingPage />} />
           <Route path="/algorithms" element={<AlgorithmsPage />} />
           <Route path="/comparison" element={<ComparisonPage />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/analytics" element={<AnalyticsPage />} />
+          <Route path="/replay" element={<ReplayPage />} />
         </Routes>
       </main>
     </div>

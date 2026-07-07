@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     reload: bool = True
 
     # CORS
-    cors_origins: List[str] = ["http://localhost:5173", "http://localhost:3000"]
+    cors_origins: List[str] = ["*"]
 
     # Graph
     graph_location: str = "Koramangala, Bengaluru, India"
@@ -22,9 +22,20 @@ class Settings(BaseSettings):
     max_tsp_nodes: int = 12
     algorithm_step_delay_ms: int = 100
 
+    # MQTT
+    mqtt_broker_url: str = "localhost"
+    mqtt_port: int = 1883
+    mqtt_username: str = ""
+    mqtt_password: str = ""
+
+    # Supabase
+    supabase_url: str = ""
+    supabase_key: str = ""
+
     class Config:
         env_file = ".env"
         env_file_encoding = "utf-8"
+        extra = "ignore"
 
 
 @lru_cache

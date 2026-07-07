@@ -34,6 +34,12 @@ class Edge(BaseModel):
     weight: float
     length: Optional[float] = None
     name: Optional[str] = None
+    status: Optional[str] = None
+    queue_length: Optional[float] = None
+    car_count: Optional[float] = None
+    congestion_level: Optional[str] = None
+    has_presence: Optional[bool] = None
+    is_physical_incoming: Optional[bool] = None
 
 
 class GraphData(BaseModel):

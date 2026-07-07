@@ -77,11 +77,11 @@ function RoutingPage() {
       if (res.ok) {
         const data = await res.json()
         setResult(mode === 'pathfinding' ? data : {
-           algorithm: data.algorithm,
-           distance: data.result.total_distance,
-           duration_ms: data.execution_time_ms,
-           path: data.result.path,
-           coordinates: data.result.coordinates
+           algorithm: data.algorithm || tspAlgorithm,
+           distance: data.result?.total_distance || 0,
+           duration_ms: data.execution_time_ms || 0,
+           path: data.result?.path || [],
+           coordinates: data.result?.coordinates || []
         })
         
         const algoSteps = data.steps || data.algorithm_steps || []
@@ -126,12 +126,12 @@ function RoutingPage() {
 
   // Derive MapView props from animation state
   const visitedNodes = mode === 'pathfinding' && steps.length > 0
-    ? steps.slice(0, currentStep).filter(s => s.current_lat).map(s => ({ lat: s.current_lat, lng: s.current_lng }))
+    ? steps.slice(0, currentStep).filter(s => s.current_lat !== undefined || s.lat !== undefined).map(s => ({ lat: s.current_lat ?? s.lat, lng: s.current_lng ?? s.lng }))
     : [];
     
   const currentStepData = steps[currentStep] || {}
-  const currentNode = mode === 'pathfinding' && currentStepData.current_lat 
-    ? { lat: currentStepData.current_lat, lng: currentStepData.current_lng } 
+  const currentNode = mode === 'pathfinding' && (currentStepData.current_lat !== undefined || currentStepData.lat !== undefined) 
+    ? { lat: currentStepData.current_lat ?? currentStepData.lat, lng: currentStepData.current_lng ?? currentStepData.lng } 
     : null;
 
   // We only show the full route path when the animation completes
@@ -296,7 +296,7 @@ function RoutingPage() {
                 </div>
                 <div className="p-4 border-4 border-thonik-black bg-gray-100 text-center">
                   <p className="text-sm font-bold uppercase mb-1">NODES</p>
-                  <p className="font-display text-2xl">{result.path.length}</p>
+                  <p className="font-display text-2xl">{result.path?.length || 0}</p>
                 </div>
                 <div className="p-4 border-4 border-thonik-black bg-gray-100 text-center">
                   <p className="text-sm font-bold uppercase mb-1">TIME</p>
@@ -309,17 +309,23 @@ function RoutingPage() {
 
         <div className="brutalist-panel p-2 lg:col-span-3 flex flex-col relative brutalist-shadow h-[800px]">
           <div className="w-full h-full border-4 border-thonik-black relative z-0">
-            <MapView
-              route={activeRoute}
+            <MapView 
               origin={mode === 'pathfinding' ? origin : null}
               destination={mode === 'pathfinding' ? destination : null}
-              deliveryPoints={mode === 'tsp' ? deliveryPoints : []}
-              visitedNodes={visitedNodes}
+              deliveryPoints={deliveryPoints}
+              route={activeRoute}
+              onMapClick={handleMapClick}
               currentNode={currentNode}
+              visitedNodes={visitedNodes}
+              onOriginSet={setOrigin}
+              onDestinationSet={setDestination}
               isSelectingOrigin={selectionMode === 'origin'}
               isSelectingDestination={selectionMode === 'destination'}
-              onMapClick={handleMapClick}
-              className="h-full w-full"
+              onRouteFetched={(data) => {
+                if (result && result.distance !== data.distance) {
+                  setResult(prev => ({ ...prev, distance: data.distance }))
+                }
+              }}
             />
           </div>
           

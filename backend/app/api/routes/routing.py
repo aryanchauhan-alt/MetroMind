@@ -50,6 +50,8 @@ async def find_route(
 
         return result
 
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -96,6 +98,16 @@ async def find_nearest_node(
         "distance_m": round(distance, 2),
         "coordinates": coord,
     }
+
+
+@router.post("/api/demo/toggle")
+async def toggle_demo_mode():
+    """Toggles hardware-free demo mode in the MQTT service."""
+    from app.main import mqtt_service
+    if mqtt_service:
+        mqtt_service.demo_mode = not mqtt_service.demo_mode
+        return {"status": "success", "demo_mode": mqtt_service.demo_mode}
+    return {"status": "error", "message": "MQTT service not running"}
 
 
 @router.post("/validate-points")

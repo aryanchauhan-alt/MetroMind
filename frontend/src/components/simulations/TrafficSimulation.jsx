@@ -15,12 +15,6 @@ const COLORS = {
 }
 const GRAPH_COLORS = ['#ef4444','#3b82f6','#22c55e','#eab308','#a855f7','#f97316','#06b6d4','#ec4899']
 
-function toSVG(lat, lng) {
-  return {
-    x: PAD + ((lng - 0.2) / 0.6) * (SVG_W - 2 * PAD),
-    y: PAD + ((0.8 - lat) / 0.6) * (SVG_H - 2 * PAD),
-  }
-}
 
 // ─── Animated vehicle ────────────────────────────────────────
 function SmartVehicle({ pathPoints, type = 'car', color = '#22c55e' }) {
@@ -113,16 +107,29 @@ export default function TrafficSimulation({
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetch('/api/graph/micro').then(r=>r.ok?r.json():null)
+    fetch('/api/graph/data?limit=500').then(r=>r.ok?r.json():null)
       .then(d=>{if(d)setGraphData(d)}).catch(console.error)
       .finally(()=>setLoading(false))
   }, [])
 
-  const { nodes, nodeMap, edges } = useMemo(() => {
+  const { nodes, nodeMap, edges, getSVGCoords } = useMemo(() => {
     if (!graphData?.nodes) return {}
+    
+    const lats = graphData.nodes.map(n => n.lat)
+    const lngs = graphData.nodes.map(n => n.lng)
+    const minLat = Math.min(...lats), maxLat = Math.max(...lats)
+    const minLng = Math.min(...lngs), maxLng = Math.max(...lngs)
+    const latRange = maxLat - minLat || 1
+    const lngRange = maxLng - minLng || 1
+    
+    const getSVGCoords = (lat, lng) => ({
+      x: PAD + ((lng - minLng) / lngRange) * (SVG_W - 2 * PAD),
+      y: PAD + ((maxLat - lat) / latRange) * (SVG_H - 2 * PAD)
+    })
+
     const nMap = new Map()
     const pNodes = graphData.nodes.map(n => {
-      const {x,y} = toSVG(n.lat, n.lng)
+      const {x, y} = getSVGCoords(n.lat, n.lng)
       const m = {...n, x, y}; nMap.set(n.id, m); return m
     })
     const edgeSet = new Set(), pEdges = []
@@ -256,7 +263,8 @@ export default function TrafficSimulation({
   const isAStar = isAlgo(['astar'])
   const isDijkstra = isAlgo(['dijkstra'])
   const isPathfinding = isDijkstra || isAStar
-  const match = (n,c) => c && Math.abs(n.lat-c.lat)<0.05 && Math.abs(n.lng-c.lng)<0.05
+  const isTrafficControl = isAlgo(['traffic_control'])
+  const match = (n,c) => c && Math.abs(n.lat-c.lat)<0.001 && Math.abs(n.lng-c.lng)<0.001
 
   // Get distance/heuristic labels from step data
   const nodeDistances = currentStepData?.distances || {}
@@ -420,7 +428,7 @@ export default function TrafficSimulation({
               {[-10,-3,3,10].map(o=><line key={o} x1={o} y1={-ROAD_W/2} x2={o} y2={ROAD_W/2} stroke="rgba(255,255,255,0.07)" strokeWidth="2"/>)}
 
               {/* Traffic light dots — for non-coloring, decorative */}
-              {!isColoring && (
+              {!isColoring && !isTrafficControl && (
                 <>
                   <circle cx={-ROAD_W/2-8} cy={-ROAD_W/2-8} r="3.5" fill={COLORS.green} opacity="0.8"/>
                   <circle cx={ROAD_W/2+8} cy={-ROAD_W/2-8} r="3.5" fill={COLORS.red} opacity="0.8"/>
@@ -500,6 +508,42 @@ export default function TrafficSimulation({
                   </g>
                 </>
               )}
+
+              {/* ── Algorithm exploration states ── */}
+              {isTrafficControl && currentStepData?.nodes?.[node.id] && (() => {
+                const tcData = currentStepData.nodes[node.id];
+                const nsGreen = tcData.phase === 'Phase A';
+                const ewGreen = tcData.phase === 'Phase B';
+                return (
+                  <>
+                    <rect x={-ROAD_W/2} y={-ROAD_W/2} width={ROAD_W} height={ROAD_W} rx="2" fill={nsGreen ? COLORS.green : COLORS.red} opacity="0.1"/>
+                    {/* North */}
+                    <g transform={`translate(0,${-ROAD_W/2-14})`}>
+                      <rect x="-8" y="-6" width="16" height="12" rx="3" fill="#222" stroke="#555" strokeWidth="1"/>
+                      <circle cx="0" cy="0" r="4" fill={nsGreen ? '#22c55e' : '#ef4444'} filter={nsGreen ? 'url(#glow-g)' : 'url(#glow-r)'}/>
+                      {tcData.queues.N > 0 && <text x="0" y="-10" textAnchor="middle" fill="#fff" fontSize="9" fontWeight="bold" fontFamily="system-ui">{tcData.queues.N}🚙</text>}
+                    </g>
+                    {/* South */}
+                    <g transform={`translate(0,${ROAD_W/2+14})`}>
+                      <rect x="-8" y="-6" width="16" height="12" rx="3" fill="#222" stroke="#555" strokeWidth="1"/>
+                      <circle cx="0" cy="0" r="4" fill={nsGreen ? '#22c55e' : '#ef4444'} filter={nsGreen ? 'url(#glow-g)' : 'url(#glow-r)'}/>
+                      {tcData.queues.S > 0 && <text x="0" y="16" textAnchor="middle" fill="#fff" fontSize="9" fontWeight="bold" fontFamily="system-ui">{tcData.queues.S}🚙</text>}
+                    </g>
+                    {/* East */}
+                    <g transform={`translate(${ROAD_W/2+14},0)`}>
+                      <rect x="-6" y="-8" width="12" height="16" rx="3" fill="#222" stroke="#555" strokeWidth="1"/>
+                      <circle cx="0" cy="0" r="4" fill={ewGreen ? '#22c55e' : '#ef4444'} filter={ewGreen ? 'url(#glow-g)' : 'url(#glow-r)'}/>
+                      {tcData.queues.E > 0 && <text x="14" y="3" textAnchor="start" fill="#fff" fontSize="9" fontWeight="bold" fontFamily="system-ui">{tcData.queues.E}🚙</text>}
+                    </g>
+                    {/* West */}
+                    <g transform={`translate(${-ROAD_W/2-14},0)`}>
+                      <rect x="-6" y="-8" width="12" height="16" rx="3" fill="#222" stroke="#555" strokeWidth="1"/>
+                      <circle cx="0" cy="0" r="4" fill={ewGreen ? '#22c55e' : '#ef4444'} filter={ewGreen ? 'url(#glow-g)' : 'url(#glow-r)'}/>
+                      {tcData.queues.W > 0 && <text x="-14" y="3" textAnchor="end" fill="#fff" fontSize="9" fontWeight="bold" fontFamily="system-ui">{tcData.queues.W}🚙</text>}
+                    </g>
+                  </>
+                );
+              })()}
 
               {/* ── Algorithm exploration states ── */}
               {isCurrent && (
@@ -789,6 +833,16 @@ export default function TrafficSimulation({
             <text x="30" y="32" fill={COLORS.blue} fontSize="11" fontFamily="system-ui">Optimal Route</text>
             <text x="150" y="32" fill="#fbbf24" fontSize="11" fontFamily="system-ui">🏠 = Delivery Point</text>
             <text x="290" y="32" fill="#fff" fontSize="11" fontFamily="system-ui">Dist: {Math.round(currentStepData?.current_distance || 0)}</text>
+          </g>
+        )}
+        {/* Legend for Traffic Control */}
+        {isTrafficControl && steps?.length > 0 && (
+          <g transform={`translate(14,${SVG_H-50})`}>
+            <rect width="360" height="40" rx="4" fill="rgba(0,0,0,0.85)" stroke="rgba(255,255,255,0.15)" strokeWidth="1"/>
+            <text x="12" y="16" fill="#fff" fontSize="11" fontWeight="bold" fontFamily="system-ui">UCB + Skyline AI Traffic Controller</text>
+            <circle cx="16" cy="28" r="4" fill={COLORS.green} filter="url(#glow-g)"/><text x="24" y="32" fill={COLORS.green} fontSize="11" fontFamily="system-ui">Green Phase</text>
+            <circle cx="106" cy="28" r="4" fill={COLORS.red} filter="url(#glow-r)"/><text x="114" y="32" fill={COLORS.red} fontSize="11" fontFamily="system-ui">Red Phase</text>
+            <text x="180" y="32" fill="#fff" fontSize="11" fontFamily="system-ui">🚙 = Cars Queued</text>
           </g>
         )}
       </svg>
